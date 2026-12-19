@@ -5,24 +5,10 @@ export const INITIAL_WORKSPACE: PinoraWorkspaceState = {
   storageLimitGB: 5.0,
   notifications: [
     {
-      id: 'notif-1',
-      title: 'Saved to Facebook Read Later',
-      description: 'บันทึกโพสต์สรุป AI Tools & Productivity จาก Facebook แล้ว',
-      timeAgo: '15m ago',
-      read: false,
-    },
-    {
-      id: 'notif-2',
-      title: 'Study & Learn updated',
-      description: 'เพิ่มลิงก์ Roadmap เรียน Full-Stack & Supabase ฟรี',
-      timeAgo: '2h ago',
-      read: false,
-    },
-    {
-      id: 'notif-3',
-      title: 'Reminder Sync Active',
-      description: 'ข้อมูลทั้งหมดถูกบันทึกใน LocalStorage เรียบร้อยแล้ว',
-      timeAgo: '1d ago',
+      id: 'notif-welcome',
+      title: 'ยินดีต้อนรับสู่ Reminder',
+      description: 'เริ่มเก็บลิงก์ Facebook และความรู้สำคัญแทนการส่งเข้ากลุ่มไลน์ได้เลย!',
+      timeAgo: 'Just now',
       read: false,
     },
   ],

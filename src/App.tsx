@@ -36,7 +36,29 @@ import {
   type ThemeId,
 } from './types/theme';
 
+const SESSION_STORAGE_KEY = 'reminder_session_v1';
+
+interface SavedSession {
+  activeNav: NavSection;
+  activeFilter: QuickFilter;
+  searchQuery: string;
+  selectedBoardId: string | null;
+  saveModalOpen: boolean;
+  saveTargetBoardId?: string;
+}
+
+function loadSavedSession(): Partial<SavedSession> {
+  try {
+    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Partial<SavedSession>;
+  } catch {
+    return {};
+  }
+}
+
 export function App() {
+  const initialSession = useMemo(() => loadSavedSession(), []);
   const [theme, setTheme] = useState<ThemeId>(() => loadSavedTheme());
   const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>(() =>
     supabaseCloudSync.isEnabled ? 'syncing' : 'local',
@@ -45,23 +67,33 @@ export function App() {
   const [workspace, setWorkspace] = useState<PinoraWorkspaceState>(() =>
     localStorageRepository.loadWorkspace(INITIAL_WORKSPACE),
   );
-  const [activeNav, setActiveNav] = useState<NavSection>('home');
-  const [activeFilter, setActiveFilter] = useState<QuickFilter>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [activeNav, setActiveNav] = useState<NavSection>(
+    initialSession.activeNav || 'home',
+  );
+  const [activeFilter, setActiveFilter] = useState<QuickFilter>(
+    initialSession.activeFilter || 'all',
+  );
+  const [searchQuery, setSearchQuery] = useState(
+    initialSession.searchQuery || '',
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Modals
+  // Modals (restored across mobile app switching!)
   const [newBoardOpen, setNewBoardOpen] = useState(false);
   const [proModalOpen, setProModalOpen] = useState(false);
-  const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const [saveModalOpen, setSaveModalOpen] = useState(
+    Boolean(initialSession.saveModalOpen),
+  );
   const [saveTargetBoardId, setSaveTargetBoardId] = useState<string | undefined>(
-    undefined,
+    initialSession.saveTargetBoardId,
   );
   const [saveInitialDrop, setSaveInitialDrop] = useState<{
     files?: File[];
     text?: string;
   } | null>(null);
-  const [selectedBoardId, setSelectedBoardId] = useState<string | null>(null);
+  const [selectedBoardId, setSelectedBoardId] = useState<string | null>(
+    initialSession.selectedBoardId ?? null,
+  );
 
   // Toast feedback
   const [toast, setToast] = useState<string | null>(null);
@@ -83,6 +115,30 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
     saveTheme(theme);
   }, [theme]);
+
+  // Auto-save UI Session so switching apps on mobile never loses where you were!
+  useEffect(() => {
+    const session: SavedSession = {
+      activeNav,
+      activeFilter,
+      searchQuery,
+      selectedBoardId,
+      saveModalOpen,
+      saveTargetBoardId,
+    };
+    try {
+      window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    } catch {
+      // ignore
+    }
+  }, [
+    activeNav,
+    activeFilter,
+    searchQuery,
+    selectedBoardId,
+    saveModalOpen,
+    saveTargetBoardId,
+  ]);
 
   // Hydrate from Supabase (schema: reminder) on startup if configured
   useEffect(() => {
@@ -482,6 +538,14 @@ export function App() {
     }));
   };
 
+  const handleClearNotifications = () => {
+    setWorkspace((prev) => ({
+      ...prev,
+      notifications: [],
+    }));
+    showToast('ล้างการแจ้งเตือนทั้งหมดแล้ว');
+  };
+
   const handleExportBackup = () => {
     const json = localStorageRepository.exportWorkspaceJson(workspace);
     const blob = new Blob([json], { type: 'application/json' });
@@ -547,6 +611,7 @@ export function App() {
           onSearchChange={setSearchQuery}
           notifications={workspace.notifications}
           onMarkAllRead={handleMarkAllRead}
+          onClearNotifications={handleClearNotifications}
           onExportBackup={handleExportBackup}
           onResetDemo={handleResetDemo}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
@@ -647,7 +712,7 @@ export function App() {
               )}
             </div>
           ) : (
-            <section className="columns-1 sm:columns-2 xl:columns-4 gap-5">
+            <section className="columns-1 md:columns-2 lg:columns-3 xl:columns-4 gap-5">
               {visibleBoards.map((board) => (
                 <BoardCard
                   key={board.id}

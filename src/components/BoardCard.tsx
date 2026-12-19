@@ -100,7 +100,9 @@ export const BoardCard: React.FC<BoardCardProps> = ({
   return (
     <article
       onClick={() => onOpenBoard(board)}
-      className="glass-card group relative flex flex-col rounded-[22px] p-4 cursor-pointer break-inside-avoid mb-5"
+      className={`glass-card group relative flex flex-col rounded-[22px] p-4 cursor-pointer break-inside-avoid mb-5 ${
+        menuOpen ? 'z-50' : 'z-0'
+      }`}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2 mb-3">
@@ -138,67 +140,78 @@ export const BoardCard: React.FC<BoardCardProps> = ({
           onClick={(e) => e.stopPropagation()}
         >
           <button
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-[#8CA39A] transition-colors hover:bg-[#E6FAF0] hover:text-[#169C58] cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMenuOpen((prev) => !prev);
+            }}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#8CA39A] transition-colors hover:bg-[#E6FAF0] hover:text-[#169C58] cursor-pointer"
             aria-label="Board options"
           >
             <MoreHorizontal className="h-4 w-4" />
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 top-8 z-40 w-44 rounded-xl bg-white/95 backdrop-blur-xl border border-[#D6F3E3] p-1.5 shadow-xl">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="absolute right-0 top-9 z-50 w-48 rounded-2xl bg-white border border-[var(--brand-border)] p-1.5 shadow-2xl"
+            >
               <button
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   onOpenBoard(board);
                   setMenuOpen(false);
                 }}
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-[#354E45] hover:bg-[#F3FBF6] hover:text-[#0F7A43] cursor-pointer"
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 sm:py-2 text-[13.5px] sm:text-[12.5px] text-[var(--text-main)] hover:bg-[var(--brand-tint)] hover:text-[var(--brand-dark)] cursor-pointer"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 Open Board
               </button>
               {!board.trashed && (
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     onQuickAddItem(board.id);
                     setMenuOpen(false);
                   }}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-[#354E45] hover:bg-[#F3FBF6] hover:text-[#0F7A43] cursor-pointer"
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 sm:py-2 text-[13.5px] sm:text-[12.5px] text-[var(--text-main)] hover:bg-[var(--brand-tint)] hover:text-[var(--brand-dark)] cursor-pointer"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                   Add Item
                 </button>
               )}
               {!board.trashed && !board.archived && (
                 <>
                   <button
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       onTogglePin(board.id);
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-[#354E45] hover:bg-[#F3FBF6] hover:text-[#0F7A43] cursor-pointer"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 sm:py-2 text-[13.5px] sm:text-[12.5px] text-[var(--text-main)] hover:bg-[var(--brand-tint)] hover:text-[var(--brand-dark)] cursor-pointer"
                   >
-                    <Pin className="h-3.5 w-3.5" />
+                    <Pin className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     {board.pinned ? 'Unpin Board' : 'Pin Board'}
                   </button>
                   <button
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       onArchiveBoard(board.id);
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-[#354E45] hover:bg-[#F3FBF6] hover:text-[#0F7A43] cursor-pointer"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 sm:py-2 text-[13.5px] sm:text-[12.5px] text-[var(--text-main)] hover:bg-[var(--brand-tint)] hover:text-[var(--brand-dark)] cursor-pointer"
                   >
-                    <Archive className="h-3.5 w-3.5" />
+                    <Archive className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     Archive
                   </button>
                   <button
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       onTrashBoard(board.id);
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 sm:py-2 text-[13.5px] sm:text-[12.5px] font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     Move to Trash
                   </button>
                 </>
@@ -206,23 +219,25 @@ export const BoardCard: React.FC<BoardCardProps> = ({
               {(board.archived || board.trashed) && (
                 <>
                   <button
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       onRestoreBoard(board.id);
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-emerald-600 hover:bg-emerald-50 cursor-pointer"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 sm:py-2 text-[13.5px] sm:text-[12.5px] text-emerald-600 hover:bg-emerald-50 cursor-pointer"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
+                    <RotateCcw className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     Restore Board
                   </button>
                   <button
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.stopPropagation();
                       onPermanentDelete(board.id);
                       setMenuOpen(false);
                     }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 sm:py-2 text-[13.5px] sm:text-[12.5px] font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                     Delete Forever
                   </button>
                 </>

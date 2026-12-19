@@ -24,6 +24,7 @@ interface TopBarProps {
   onSearchChange: (q: string) => void;
   notifications: PinoraNotification[];
   onMarkAllRead: () => void;
+  onClearNotifications: () => void;
   onExportBackup: () => void;
   onResetDemo: () => void;
   onOpenMobileMenu: () => void;
@@ -39,6 +40,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onSearchChange,
   notifications,
   onMarkAllRead,
+  onClearNotifications,
   onExportBackup,
   onResetDemo,
   onOpenMobileMenu,
@@ -110,17 +112,24 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div className="flex items-center gap-2 sm:gap-2.5">
         <button
           onClick={onOpenQuickSave}
-          className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[var(--brand-border)] px-3.5 py-2 text-[13px] font-semibold text-[var(--brand-dark)] shadow-xs transition-all hover:bg-[var(--brand-soft)] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[var(--brand-border)] px-3 sm:px-3.5 py-2 text-[12.5px] sm:text-[13px] font-semibold text-[var(--brand-dark)] shadow-xs transition-all hover:bg-[var(--brand-soft)] cursor-pointer shrink-0"
           title="Quickly save a Facebook link, article, note, file or image"
         >
           <Sparkles className="h-3.5 w-3.5 text-[var(--brand)]" />
-          <span>Quick Save</span>
+          <span className="hidden xs:inline sm:inline">Quick Save</span>
+          <span className="xs:hidden sm:hidden">Save</span>
         </button>
 
         {/* Notification Bell */}
         <div className="relative" ref={notifRef}>
           <button
-            onClick={() => setNotifOpen((prev) => !prev)}
+            onClick={() => {
+              const next = !notifOpen;
+              setNotifOpen(next);
+              if (next && unreadCount > 0) {
+                onMarkAllRead();
+              }
+            }}
             className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/95 border border-[var(--brand-border)] text-[var(--text-main)] shadow-xs transition-all hover:bg-[var(--brand-tint)] hover:text-[var(--brand)] cursor-pointer"
             aria-label="Notifications"
           >
@@ -136,34 +145,50 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-2xl bg-white/95 backdrop-blur-xl border border-[var(--brand-border)] p-3 shadow-xl z-50">
+            <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-white/95 backdrop-blur-xl border border-[var(--brand-border)] p-3 shadow-xl z-50">
               <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
                 <span className="text-[13.5px] font-bold text-[var(--text-main)]">Notifications</span>
-                {unreadCount > 0 && (
-                  <button
-                    onClick={onMarkAllRead}
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--brand)] hover:underline cursor-pointer"
-                  >
-                    <CheckCheck className="h-3.5 w-3.5" />
-                    Mark all read
-                  </button>
-                )}
+                <div className="flex items-center gap-2.5">
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={onMarkAllRead}
+                      className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--brand)] hover:underline cursor-pointer"
+                    >
+                      <CheckCheck className="h-3.5 w-3.5" />
+                      Read all
+                    </button>
+                  )}
+                  {notifications.length > 0 && (
+                    <button
+                      onClick={onClearNotifications}
+                      className="text-[12px] font-medium text-rose-500 hover:underline cursor-pointer"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="mt-2 max-h-64 space-y-1.5 overflow-y-auto">
-                {notifications.map((n) => (
-                  <div
-                    key={n.id}
-                    className={`rounded-xl p-2.5 text-left transition-colors ${
-                      n.read ? 'bg-transparent' : 'bg-[var(--brand-tint)]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12.5px] font-semibold text-[var(--text-main)]">{n.title}</span>
-                      <span className="text-[11px] text-[var(--text-subtle)] shrink-0">{n.timeAgo}</span>
-                    </div>
-                    <p className="mt-0.5 text-[12px] text-[var(--text-muted)] leading-snug">{n.description}</p>
+                {notifications.length === 0 ? (
+                  <div className="py-6 text-center text-[12.5px] text-[var(--text-subtle)]">
+                    ไม่มีการแจ้งเตือนใหม่
                   </div>
-                ))}
+                ) : (
+                  notifications.map((n) => (
+                    <div
+                      key={n.id}
+                      className={`rounded-xl p-2.5 text-left transition-colors ${
+                        n.read ? 'bg-transparent' : 'bg-[var(--brand-tint)]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12.5px] font-semibold text-[var(--text-main)]">{n.title}</span>
+                        <span className="text-[11px] text-[var(--text-subtle)] shrink-0">{n.timeAgo}</span>
+                      </div>
+                      <p className="mt-0.5 text-[12px] text-[var(--text-muted)] leading-snug">{n.description}</p>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}

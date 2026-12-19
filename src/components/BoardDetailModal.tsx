@@ -81,29 +81,32 @@ export const BoardDetailModal: React.FC<BoardDetailModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-[#D6F3E3] px-6 py-4 bg-[#F3FBF6]">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-[19px] font-extrabold text-[#112A22]">{board.title}</h2>
-              <span className="rounded-full bg-[#E6FAF0] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F7A43]">
+        <div className="flex items-start sm:items-center justify-between gap-2 border-b border-[var(--brand-border)] px-4 sm:px-6 py-4 bg-[var(--brand-tint)]">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[17px] sm:text-[19px] font-extrabold text-[var(--text-main)] truncate max-w-full">
+                {board.title}
+              </h2>
+              <span className="rounded-full bg-[var(--brand-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--brand-dark)] shrink-0">
                 {board.category}
               </span>
             </div>
-            <p className="text-[12px] text-[#526B62] mt-0.5">
+            <p className="text-[12px] text-[var(--text-muted)] mt-0.5">
               {board.items.length} saved items • {board.checklist.length} tasks • {board.updatedAt}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={() => onOpenAddItem(board.id)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#169C58] px-3.5 py-2 text-[12.5px] font-semibold text-white shadow-xs hover:bg-[#0F7A43] cursor-pointer"
+              className="btn-brand inline-flex items-center gap-1.5 rounded-xl px-3 sm:px-3.5 py-2 text-[12.5px] font-semibold whitespace-nowrap cursor-pointer"
             >
-              <Plus className="h-4 w-4" />
-              Add Item
+              <Plus className="h-4 w-4 shrink-0" />
+              <span>Add Item</span>
             </button>
             <button
               onClick={onClose}
-              className="rounded-xl p-2 text-[#8CA39A] hover:bg-[#E6FAF0] hover:text-[#169C58] cursor-pointer"
+              className="rounded-xl p-2 text-[var(--text-subtle)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand)] cursor-pointer"
+              aria-label="Close modal"
             >
               <X className="h-5 w-5" />
             </button>
@@ -111,7 +114,7 @@ export const BoardDetailModal: React.FC<BoardDetailModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto p-6 space-y-6">
+        <div className="overflow-y-auto p-4 sm:p-6 space-y-6">
           {/* Interactive Checklist Section */}
           <div className="rounded-2xl bg-[#F3FBF6] border border-[#D6F3E3] p-4">
             <div className="flex items-center justify-between mb-2.5">
@@ -133,25 +136,27 @@ export const BoardDetailModal: React.FC<BoardDetailModalProps> = ({
               {board.checklist.map((c) => (
                 <div
                   key={c.id}
-                  className="group/row flex items-center justify-between rounded-xl bg-white/85 px-3 py-2 border border-[#EDE9FE]/70"
+                  className="group/row flex items-center justify-between gap-2 rounded-xl bg-white/90 px-3 py-2.5 border border-[var(--brand-border)]"
                 >
                   <button
                     type="button"
                     onClick={() => onToggleChecklist(board.id, c.id)}
-                    className="flex flex-1 items-center gap-2.5 text-left cursor-pointer"
+                    className="flex flex-1 min-w-0 items-center gap-2.5 text-left cursor-pointer"
                   >
                     <span
-                      className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border transition-all ${
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all ${
                         c.done
-                          ? 'border-[#169C58] bg-[#169C58] text-white'
-                          : 'border-[#C5D8CE] bg-white'
+                          ? 'border-[var(--brand)] bg-[var(--brand)] text-white'
+                          : 'border-slate-300 bg-white'
                       }`}
                     >
                       {c.done && <Check className="h-3 w-3 stroke-[3]" />}
                     </span>
                     <span
-                      className={`text-[13px] ${
-                        c.done ? 'line-through text-[#9CA3AF]' : 'text-[#1E1B4B] font-medium'
+                      className={`text-[13px] min-w-0 flex-1 break-all sm:break-words ${
+                        c.done
+                          ? 'line-through text-[var(--text-subtle)]'
+                          : 'text-[var(--text-main)] font-medium'
                       }`}
                     >
                       {c.text}
@@ -160,10 +165,11 @@ export const BoardDetailModal: React.FC<BoardDetailModalProps> = ({
                   <button
                     type="button"
                     onClick={() => onDeleteChecklistTask(board.id, c.id)}
-                    className="opacity-0 group-hover/row:opacity-100 rounded-lg p-1 text-[#9CA3AF] hover:bg-rose-50 hover:text-rose-500 transition-all cursor-pointer"
+                    className="shrink-0 opacity-100 sm:opacity-65 sm:group-hover/row:opacity-100 rounded-lg p-1.5 text-rose-500 bg-rose-50/70 sm:bg-transparent sm:text-[#8CA39A] hover:bg-rose-50 hover:text-rose-600 transition-all cursor-pointer"
                     aria-label="Delete task"
+                    title="ลบรายการนี้"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                   </button>
                 </div>
               ))}
@@ -244,11 +250,11 @@ export const BoardDetailModal: React.FC<BoardDetailModalProps> = ({
                       <div className="flex items-start gap-2 min-w-0">
                         <span className="mt-0.5 shrink-0">{getTypeIcon(item.type)}</span>
                         <div className="min-w-0">
-                          <div className="text-[13.5px] font-bold text-[#1E1B4B] leading-snug break-words">
+                          <div className="text-[13.5px] font-bold text-[var(--text-main)] leading-snug break-all sm:break-words">
                             {item.title}
                           </div>
                           {item.fileSize && (
-                            <div className="text-[11px] font-medium text-[#7C3AED] mt-0.5">
+                            <div className="text-[11px] font-medium text-[var(--brand)] mt-0.5">
                               {item.fileExt} • {item.fileSize}
                             </div>
                           )}
@@ -261,18 +267,18 @@ export const BoardDetailModal: React.FC<BoardDetailModalProps> = ({
                             href={item.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="rounded-lg p-1.5 text-[#7C3AED] hover:bg-[#EDE9FE]"
+                            className="rounded-lg p-1.5 text-[var(--brand)] bg-[var(--brand-soft)]/60 sm:bg-transparent hover:bg-[var(--brand-soft)]"
                             title="Open link"
                           >
-                            <ExternalLink className="h-3.5 w-3.5" />
+                            <ExternalLink className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                           </a>
                         )}
                         <button
                           onClick={() => onDeleteItem(board.id, item.id)}
-                          className="rounded-lg p-1.5 text-[#9CA3AF] hover:bg-rose-50 hover:text-rose-500 cursor-pointer"
-                          title="Delete item"
+                          className="rounded-lg p-1.5 text-rose-500 bg-rose-50/70 sm:bg-transparent sm:text-[#8CA39A] hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                          title="ลบรายการนี้"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                         </button>
                       </div>
                     </div>
