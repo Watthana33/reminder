@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import {
   CheckCircle2,
   Filter,
@@ -8,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { AddNewCard } from './components/AddNewCard';
+import { AuthScreen } from './components/AuthScreen';
 import { BoardCard } from './components/BoardCard';
 import { BoardDetailModal } from './components/BoardDetailModal';
 import { HeroBanner } from './components/HeroBanner';
@@ -22,6 +24,7 @@ import {
   supabaseCloudSync,
   type CloudSyncStatus,
 } from './services/storageService';
+import { supabase } from './services/supabaseClient';
 import type {
   Board,
   BoardItem,
@@ -60,6 +63,10 @@ function loadSavedSession(): Partial<SavedSession> {
 export function App() {
   const initialSession = useMemo(() => loadSavedSession(), []);
   const [theme, setTheme] = useState<ThemeId>(() => loadSavedTheme());
+  const [authSession, setAuthSession] = useState<Session | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(
+    supabaseCloudSync.isEnabled,
+  );
   const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>(() =>
     supabaseCloudSync.isEnabled ? 'syncing' : 'local',
   );
@@ -140,9 +147,36 @@ export function App() {
     saveTargetBoardId,
   ]);
 
-  // Hydrate from Supabase (schema: reminder) on startup if configured
+  // Listen to Supabase Auth session (auto-persisted across reloads like LINE!)
   useEffect(() => {
-    if (!supabaseCloudSync.isEnabled) return;
+    if (!supabase) {
+      setAuthLoading(false);
+      return;
+    }
+
+    supabase.auth.getSession().then(({ data }) => {
+      setAuthSession(data.session);
+      setAuthLoading(false);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setAuthSession(session);
+        setAuthLoading(false);
+        if (!session) {
+          hasHydratedCloudRef.current = false;
+        }
+      },
+    );
+
+    return () => {
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Hydrate from Supabase (schema: reminder) once logged in
+  useEffect(() => {
+    if (!supabaseCloudSync.isEnabled || !authSession?.user?.id) return;
     let cancelled = false;
 
     (async () => {
@@ -154,8 +188,8 @@ export function App() {
         if (remoteBoards && remoteBoards.length > 0) {
           setWorkspace((prev) => ({ ...prev, boards: remoteBoards }));
         } else {
-          // First time connecting: seed Supabase with current local boards
-          await supabaseCloudSync.syncBoards(workspace.boards);
+          // First time connecting: seed Supabase with current local boards for this user
+          await supabaseCloudSync.syncBoards(workspace.boards, authSession.user.id);
         }
         hasHydratedCloudRef.current = true;
         setCloudStatus('synced');
@@ -168,18 +202,25 @@ export function App() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [authSession?.user?.id]);
 
   // Persist to LocalStorage + debounced sync to Supabase whenever workspace changes
   useEffect(() => {
     localStorageRepository.saveWorkspace(workspace);
 
-    if (!supabaseCloudSync.isEnabled || !hasHydratedCloudRef.current) return;
+    if (
+      !supabaseCloudSync.isEnabled ||
+      !authSession?.user?.id ||
+      !hasHydratedCloudRef.current
+    ) {
+      return;
+    }
 
+    const userId = authSession.user.id;
     setCloudStatus('syncing');
     const timer = window.setTimeout(async () => {
       try {
-        await supabaseCloudSync.syncBoards(workspace.boards);
+        await supabaseCloudSync.syncBoards(workspace.boards, userId);
         setCloudStatus('synced');
       } catch {
         setCloudStatus('error');
@@ -187,7 +228,7 @@ export function App() {
     }, 650);
 
     return () => window.clearTimeout(timer);
-  }, [workspace]);
+  }, [workspace, authSession?.user?.id]);
 
   // Global keyboard shortcuts: Ctrl+K / Cmd+K for search, Escape to close
   useEffect(() => {
@@ -567,6 +608,12 @@ export function App() {
     showToast('รีเซ็ตข้อมูลตัวอย่างเริ่มต้นแล้ว');
   };
 
+  const handleSignOut = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    showToast('ออกจากระบบเรียบร้อยแล้ว');
+  };
+
   const navHeading: Record<NavSection, string> = {
     home: 'Workspace',
     boards: 'My Boards',
@@ -574,6 +621,21 @@ export function App() {
     archive: 'Archived Boards',
     trash: 'Trash',
   };
+
+  // Auth Gate when Supabase is configured
+  if (supabaseCloudSync.isEnabled && authLoading) {
+    return (
+      <div className="flex min-h-screen w-full items-center justify-center">
+        <div className="glass-surface rounded-2xl px-6 py-4 text-[14px] font-semibold text-[var(--text-main)]">
+          กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...
+        </div>
+      </div>
+    );
+  }
+
+  if (supabaseCloudSync.isEnabled && !authSession) {
+    return <AuthScreen theme={theme} />;
+  }
 
   return (
     <div className="flex min-h-screen w-full text-[#112A22]">
@@ -603,6 +665,8 @@ export function App() {
         <TopBar
           theme={theme}
           cloudStatus={cloudStatus}
+          userEmail={authSession?.user?.email}
+          onSignOut={handleSignOut}
           onChangeTheme={(nextTheme) => {
             setTheme(nextTheme);
             showToast(`เปลี่ยนเป็นธีม ${THEMES[nextTheme].thaiLabel} (${THEMES[nextTheme].label}) แล้ว`);

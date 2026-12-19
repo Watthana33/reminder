@@ -4,6 +4,7 @@ import {
   BookOpen,
   ChevronDown,
   Download,
+  LogOut,
   Menu,
   Palette,
   RotateCcw,
@@ -19,6 +20,8 @@ import { THEME_LIST, type ThemeId } from '../types/theme';
 interface TopBarProps {
   theme: ThemeId;
   cloudStatus: CloudSyncStatus;
+  userEmail?: string | null;
+  onSignOut?: () => void;
   onChangeTheme: (theme: ThemeId) => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
@@ -35,6 +38,8 @@ interface TopBarProps {
 export const TopBar: React.FC<TopBarProps> = ({
   theme,
   cloudStatus,
+  userEmail,
+  onSignOut,
   onChangeTheme,
   searchQuery,
   onSearchChange,
@@ -211,7 +216,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           {profileOpen && (
             <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-white/95 backdrop-blur-xl border border-[var(--brand-border)] p-2 shadow-xl z-50">
               <div className="px-3 py-2 border-b border-slate-100">
-                <div className="text-[13px] font-bold text-[var(--text-main)]">Reminder Personal</div>
+                <div className="text-[13px] font-bold text-[var(--text-main)] truncate">
+                  {userEmail || 'Reminder Personal'}
+                </div>
                 <div className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-[var(--text-muted)]">
                   <span
                     className={`h-2 w-2 rounded-full ${
@@ -290,11 +297,23 @@ export const TopBar: React.FC<TopBarProps> = ({
                   onResetDemo();
                   setProfileOpen(false);
                 }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] text-rose-600 hover:bg-rose-50 cursor-pointer"
+                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] text-[var(--text-muted)] hover:bg-slate-50 cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 Reset Demo Data
               </button>
+              {userEmail && onSignOut && (
+                <button
+                  onClick={() => {
+                    onSignOut();
+                    setProfileOpen(false);
+                  }}
+                  className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-rose-600 hover:bg-rose-50 border-t border-slate-100 cursor-pointer"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Sign Out (ออกจากระบบ)
+                </button>
+              )}
             </div>
           )}
         </div>

@@ -837,25 +837,34 @@ git push</pre>
 
 ดีไซน์และ UI/UX:
 - สไตล์ Modern Glassmorphism สะอาดตา พื้นหลังสว่างนุ่มนวล รองรับภาษาไทยสวยงาม (ใช้ฟอนต์ Noto Sans Thai คู่กับ Inter)
+- รองรับ Responsive ครบทุกอุปกรณ์ (Mobile 1 คอลัมน์, iPad/Tablet แนวตั้ง 2 คอลัมน์, iPad/Tablet แนวนอน 3 คอลัมน์, PC 4 คอลัมน์)
 - รองรับการสลับ 4 ธีมสี (บันทึกค่าไว้ใน LocalStorage) โดยวางปุ่มเลือกธีมไว้ใน "เมนูโปรไฟล์มุมขวาบน" ได้แก่:
   1. Mint (ค่าเริ่มต้น): โทนสีเขียวมิ้นต์ #56DC8F แมตช์กับสีทองแชมเปญ #C8A858 และเขียวเข้ม #169C58 (Hero Banner โทนภูเขา-ทะเลสาบเขียวมิ้นต์แสงทอง)
   2. Purple: โทนม่วง-ลาเวนเดอร์อ่อน #7C3AED / #EDE9FE (Hero Banner ปราสาทซากุระและโลโก้ดาวสีม่วง)
   3. Sky: โทนสีฟ้าสดใส #38BDF8 / #0EA5E9 (Hero Banner ทะเล-ท้องฟ้า)
   4. Blue: โทนสีน้ำเงินเข้มสุขุม #2563EB / #1E40AF (Hero Banner ภูเขากลางคืนแสงออโรราสีน้ำเงิน)
 - รูปโปรไฟล์และตัวละครบนการ์ด Personal Life: สร้างตัวละครออริจินัลปลอดลิขสิทธิ์ 100% ลายเส้นอนิเมะสีน้ำคลีนๆ เป็นผู้ชายสไตล์ช่างเทคนิคคอมพิวเตอร์ (ใส่แว่นบางๆ หูฟังคล้องคอ แจ็กเก็ตเทค) บนพื้นขาว
-- Sidebar ด้านซ้าย: โลโก้ Reminder, ปุ่ม "+ New Board", เมนู Home / My Boards / Shared with me / Archive / Trash (ใช้งานได้จริงทั้งหมด), Quick Filters แยกตามประเภท (All Items, Images, Videos, Files, Links, Tasks) พร้อมตัวเลขจำนวนจริงที่อัปเดตอัตโนมัติ และการ์ด Free Cloud Sync ด้านล่าง
-- Top Bar: ช่อง Global Search รองรับคีย์ลัด "Ctrl + K" ค้นหาแบบ Real-time ทั้งชื่อบอร์ด ลิงก์ โน้ต แท็ก และ Checklist, ปุ่ม "Quick Save", กระดิ่งแจ้งเตือน (Notifications), และเมนูโปรไฟล์ (เปลี่ยน 4 ธีมสี, สถานะ Sync, เปิดคู่มือ HTML, Export Backup JSON, Reset Demo Data)
+- Sidebar ด้านซ้าย (Slide-over Drawer บนมือถือ): โลโก้ Reminder, ปุ่ม "+ New Board", เมนู Home / My Boards / Shared with me / Archive / Trash (ใช้งานได้จริงทั้งหมด), Quick Filters แยกตามประเภท (All Items, Images, Videos, Files, Links, Tasks) พร้อมตัวเลขจำนวนจริงที่อัปเดตอัตโนมัติ และการ์ด Free Cloud Sync ด้านล่าง
+- Top Bar: ช่อง Global Search รองรับคีย์ลัด "Ctrl + K" ค้นหาแบบ Real-time ทั้งชื่อบอร์ด ลิงก์ โน้ต แท็ก และ Checklist, ปุ่ม "Quick Save" (แสดงทั้ง PC และ Mobile), กระดิ่งแจ้งเตือน (Notifications ที่ Auto Mark Read เมื่อคลิกเปิดดู + มีปุ่ม Clear all), และเมนูโปรไฟล์ (เปลี่ยน 4 ธีมสี, สถานะ Sync, เปิดคู่มือ HTML, Export Backup JSON, Reset Demo Data)
 - Hero Banner ด้านบน: ข้อความต้อนรับ "Welcome back!" + "เก็บทุกสิ่งที่น่าสนใจ ไว้ในที่เดียว" + ปุ่ม "+ สร้างบอร์ดใหม่" + การ์ดสถิติ Frosted Glass (จำนวน Boards, พื้นที่ที่ใช้, งานที่ทำเสร็จแล้วที่อัปเดตสดเมื่อติ๊ก Checklist, และวงแหวน Storage %)
 - พื้นที่หลักแบบ Masonry Visual Board Cards:
   - มี Mock Data สมจริง 7 บอร์ดตั้งแต่เปิดครั้งแรก (Facebook Read Later, Study &amp; Learn, Work Project, Travel Bucket List, Tech &amp; Desk Setup, Media Collection, Personal Life)
   - แต่ละบอร์ดมี Layout หลากหลาย (ภาพปกพร้อม Overlay, Collage 2x2, วิดีโอพร้อมปุ่ม Play และเวลา, Asymmetric Collage, Mixed Media + ไฟล์ .zip, Checklist + ตัวละคร)
-  - กดติ๊ก Checklist บนการ์ดได้ทันทีพร้อมอัปเดต Progress Bar, คลิกการ์ดเพื่อเปิด Board Detail Modal จัดการรายการข้างในได้, และมีเมนู "..." สำหรับ Pin/Unpin, Archive, Move to Trash, Restore และ Delete Forever
-  - มีการ์ด "+ Add New Card" รองรับ Drag &amp; Drop ไฟล์/รูป/ลิงก์ และรองรับกด "Ctrl + V" จากหน้าหลักเพื่อเปิด Universal Save Modal ตรวจจับประเภท (Link/Video/Image/File/Note/Task) และบันทึกได้ทันที
+  - กดติ๊ก Checklist บนการ์ดได้ทันทีพร้อมอัปเดต Progress Bar, คลิกการ์ดเพื่อเปิด Board Detail Modal จัดการรายการข้างในได้
+  - เมนู "..." บนการ์ดต้องยก z-index ของการ์ดขึ้นมาเหนือการ์ดอื่น (z-50) และหยุด event bubbling เพื่อไม่ให้โดนการ์ดอื่นบังหรือกดทะลุบนมือถือ
+  - ใน Board Detail Modal ต้องแสดงปุ่มลบชัดเจนตลอดเวลาบน Mobile/Tablet (ไม่ซ่อนด้วย hover-only) และตัดคำลิงก์ยาวๆ ด้วย break-all ไม่ให้ทะลุกรอบ Modal
+  - มีการ์ด "+ Add New Card" รองรับ Drag &amp; Drop ไฟล์/รูป/ลิงก์ และรองรับกด "Ctrl + V" จากหน้าหลักเพื่อเปิด Universal Save Modal
+- ระบบความเสถียรสำหรับมือถือ (Mobile UX Resilience):
+  - Session Memory: จำหน้าล่าสุดที่เปิดอยู่ (Nav, Filter, Search, Board Detail Modal, Universal Save Modal) ลง LocalStorage เพื่อไม่ให้หน้าหายเวลาสลับแอปไปก๊อปลิงก์จาก Facebook แล้วกลับมา
+  - Auto-Save Draft + 1-Tap Paste: บันทึกร่างในหน้าต่าง Universal Save อัตโนมัติ และมีปุ่ม "วางลิงก์จากคลิปบอร์ดทันที (1-Tap Paste)" สำหรับมือถือ
 
-โครงสร้างทางเทคนิคและการต่อยอด Cloud ฟรี 100%:
-- ใช้ React + TypeScript + Tailwind CSS + Lucide Icons (Vite) และ Responsive สวยงามทั้ง Desktop และ Mobile
+โครงสร้างทางเทคนิค, ความปลอดภัย และการต่อยอด Cloud ฟรี 100%:
+- ใช้ React + TypeScript + Tailwind CSS + Lucide Icons (Vite)
+- ระบบความปลอดภัย (Supabase Auth &amp; Strict RLS):
+  - มีหน้า Login / Sign Up สไตล์ Glassmorphism เข้ากับ 4 ธีม (ทำงานเมื่อตั้งค่า .env และจำ Session อัตโนมัติเหมือน LINE ล็อกอินครั้งเดียวเข้าใช้ได้ตลอด พร้อมปุ่ม Sign Out ในเมนูโปรไฟล์)
+  - ผูกข้อมูลบอร์ดกับ user_id และล็อก RLS Policy ให้เฉพาะบัญชีเจ้าของ (auth.uid() = user_id) เท่านั้นที่เข้าถึงและแก้ไขข้อมูลใน reminder.boards ได้
 - บันทึกข้อมูลลง LocalStorage อัตโนมัติ พร้อมระบบ Auto Cloud Sync กับ Supabase โดยแยก Schema ชื่อ "reminder" (ตาราง reminder.boards) เพื่อแชร์ 1 โปรเจกต์ Supabase Free Tier ร่วมกับแอปอื่นได้โดยไม่กระทบข้อมูลใน schema public
-- สร้างไฟล์ supabase/reminder_schema.sql (รวมคำสั่งสร้าง schema, ตาราง, GRANT สิทธิ์ และ RLS policy), ไฟล์ .env.example, และตั้งค่า .gitignore ป้องกันไฟล์ .env หลุดขึ้น Git
+- สร้างไฟล์ supabase/reminder_schema.sql (รวมคำสั่งสร้าง schema, ตารางพร้อมคอลัมน์ user_id, GRANT สิทธิ์ และ Strict RLS policy), ไฟล์ .env.example, และตั้งค่า .gitignore ป้องกันไฟล์ .env หลุดขึ้น Git
 - สร้างไฟล์ GitHub Actions (.github/workflows/supabase-keep-alive.yml) สำหรับยิง Ping ปลุก Supabase ทุกๆ 4 วันอัตโนมัติเพื่อป้องกันการ Pause 7 วัน
 - สร้างคู่มือการใช้งาน (public/guide.html) และคู่มือ Deploy ขึ้น GitHub &amp; Cloudflare Pages (public/deploy-guide.html) เป็นไฟล์ HTML สวยงามพร้อมปุ่ม Copy คำสั่ง</pre>
         </div>

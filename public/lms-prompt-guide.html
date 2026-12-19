@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Master Prompt — สร้างเว็บเรียนออนไลน์ (Online Classroom &amp; Step-by-Step LMS)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --brand: #169c58;
+        --brand-bright: #56dc8f;
+        --brand-dark: #0f7a43;
+        --brand-soft: #e6faf0;
+        --gold: #c8a858;
+        --gold-soft: #f7f1e1;
+        --blue: #0284c7;
+        --blue-soft: #e0f2fe;
+        --text: #112a22;
+        --muted: #4b635b;
+        --border: #d6f3e3;
+        --bg: #f6f8f5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 12% 8%, rgba(86, 220, 143, 0.16), transparent 36%),
+          radial-gradient(circle at 88% 10%, rgba(200, 168, 88, 0.14), transparent 34%),
+          var(--bg);
+        line-height: 1.72;
+      }
+
+      .container {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 32px 20px 76px;
+      }
+
+      .hero {
+        background: linear-gradient(135deg, #0b3b28, #146c43 58%, #1e8f59);
+        color: #ffffff;
+        border-radius: 26px;
+        padding: 36px 32px;
+        box-shadow: 0 20px 44px -18px rgba(11, 59, 40, 0.42);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(200, 168, 88, 0.28);
+        border: 1px solid rgba(223, 194, 118, 0.55);
+        color: #f9ecc6;
+      }
+
+      .hero h1 {
+        margin: 14px 0 8px;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+      }
+
+      .hero p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 15px;
+        max-width: 720px;
+      }
+
+      .hero-actions {
+        margin-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .btn-light {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        color: var(--brand-dark);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 13.5px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.22);
+      }
+
+      .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13.5px;
+        padding: 9px 18px;
+        border-radius: 999px;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 26px 28px;
+        margin-top: 22px;
+        box-shadow: 0 10px 26px -14px rgba(22, 156, 88, 0.14);
+      }
+
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .feature-box {
+        background: #f8fcf9;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 14px 16px;
+      }
+
+      .feature-box h3 {
+        margin: 0 0 4px;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--brand-dark);
+      }
+
+      .feature-box p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .code-wrap {
+        position: relative;
+        margin: 14px 0;
+        border-radius: 16px;
+        overflow: hidden;
+        background: #0f1f1a;
+        border: 1px solid #1f3b31;
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 16px;
+        background: #162c25;
+        font-size: 12px;
+        font-weight: 600;
+        color: #94b8aa;
+      }
+
+      .copy-btn {
+        background: linear-gradient(135deg, #56dc8f, #169c58);
+        color: #ffffff;
+        border: none;
+        border-radius: 9px;
+        padding: 6px 14px;
+        font-size: 12.5px;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 150ms ease;
+      }
+
+      .copy-btn:hover {
+        filter: brightness(1.06);
+      }
+
+      .copy-btn.copied {
+        background: #c8a858;
+      }
+
+      pre {
+        margin: 0;
+        padding: 18px 20px;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: "Inter", "Noto Sans Thai", sans-serif;
+        font-size: 13.5px;
+        line-height: 1.75;
+        color: #e9f9f0;
+      }
+
+      .tip {
+        margin-top: 14px;
+        background: var(--gold-soft);
+        border-left: 4px solid var(--gold);
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-size: 13.5px;
+        color: #4d3e18;
+      }
+
+      footer {
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 34px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="hero">
+        <span class="badge">MASTER PROMPT • ONLINE CLASSROOM (LMS)</span>
+        <h1>Prompt สร้างเว็บเรียนออนไลน์ (เรียนเป็นขั้นตอน + หลังบ้านคุณครู)</h1>
+        <p>
+          Prompt ฉบับสมบูรณ์สำหรับนำไปสั่ง AI สร้างโปรเจกต์ใหม่ โดยยึดดีไซน์ Modern Glassmorphism
+          สวยสะอาดตาแบบ Reminder ปรับเป็นห้องเรียนออนไลน์ให้นักเรียนเข้าเรียนด้วยตัวเองเวลาคุณครูไปราชการ
+          พร้อมระบบปลดล็อกบทเรียนทีละขั้น (ข้ามขั้นไม่ได้) และเชื่อม Supabase แยก Schema <code>classroom</code> ได้ทันที
+        </p>
+        <div class="hero-actions">
+          <a href="#master-prompt" class="btn-light">ข้ามไปคัดลอก Prompt ↓</a>
+          <a href="/deploy-guide.html" class="btn-outline">คู่มือ Deploy GitHub &amp; Cloudflare</a>
+        </div>
+      </header>
+
+      <!-- Highlight Overview -->
+      <section class="card">
+        <h2>จุดเด่นของระบบที่จะได้จาก Prompt นี้</h2>
+        <div class="feature-grid">
+          <div class="feature-box">
+            <h3>1. หน้าตาสวยคลีนเหมือน Reminder</h3>
+            <p>Sidebar ด้านซ้าย, Hero Banner สรุปความคืบหน้า, การ์ดคอร์สเรียนพร้อมภาพปก + Progress Bar และสลับ 4 ธีมสีได้</p>
+          </div>
+          <div class="feature-box">
+            <h3>2. เรียนทีละขั้น ข้ามไม่ได้</h3>
+            <p>บทเรียนเรียง Step 1 → 2 → 3 บทที่ยังไม่ถึงจะติดแม่กุญแจล็อก ต้องเรียนจบบทก่อนหน้าถึงจะปลดล็อกบทถัดไป</p>
+          </div>
+          <div class="feature-box">
+            <h3>3. รองรับสื่อครบ 4 รูปแบบ</h3>
+            <p>เอกสาร (PDF/Slides), สื่อเว็บไฟล์ HTML (รันโต้ตอบได้ในหน้าเรียน), ลิงก์วิดีโอ (YouTube/Drive), และลิงก์ข้อมูล</p>
+          </div>
+          <div class="feature-box">
+            <h3>4. หลังบ้านคุณครู + แชร์ Supabase</h3>
+            <p>เพิ่มคอร์ส/บทเรียน จัดลำดับขั้น และดูความคืบหน้านักเรียน แยก Schema <code>classroom</code> ใช้ฟรีร่วมกับโปรเจกต์เดิมได้</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Master Prompt Box -->
+      <section class="card" id="master-prompt">
+        <h2>Master Prompt สำหรับสั่ง AI สร้างโปรเจกต์เว็บเรียนออนไลน์</h2>
+        <p style="margin: 0 0 10px; font-size: 14px; color: var(--muted)">
+          กดปุ่ม <strong>Copy Prompt</strong> ด้านขวาบน แล้วนำไปวางในแชทโปรเจกต์ใหม่ได้เลยครับ (สามารถปรับชื่อเว็บหรือรายวิชาตัวอย่างใน Prompt ได้ตามต้องการ):
+        </p>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>Master Prompt — Online Classroom LMS (Step-by-Step Learning + Teacher Admin)</span>
+            <button class="copy-btn" onclick="copyPrompt(this)">Copy Prompt</button>
+          </div>
+          <pre id="prompt-text">สร้าง Web App ระบบห้องเรียนออนไลน์ (Personal Online Classroom &amp; Step-by-Step LMS) สำหรับให้นักเรียนเข้ามาเรียนรู้ด้วยตัวเองเวลาคุณครูไปราชการ โดยยึดสไตล์ดีไซน์ Layout, สัดส่วนการ์ด, และความสะอาดตาแบบ Modern Glassmorphism (คล้ายแอปแนว Visual Board)
+
+1. ดีไซน์, โทนสี และ UI/UX:
+- สไตล์ Modern Glassmorphism พื้นหลังสว่างนุ่มนวล ฟอนต์ภาษาไทยสวยงาม (Noto Sans Thai คู่กับ Inter)
+- รองรับ Responsive สมบูรณ์ทุกอุปกรณ์ (Mobile 1 คอลัมน์, iPad/Tablet แนวตั้ง 2 คอลัมน์, Tablet แนวนอน 3 คอลัมน์, PC 4 คอลัมน์) พร้อมป้องกันเมนูถูกการ์ดอื่นบัง (z-index layering) และแสดงปุ่มจัดการชัดเจนบนหน้าจอสัมผัส (Mobile/Tablet)
+- รองรับการสลับ 4 ธีมสีในเมนูโปรไฟล์มุมขวาบน (บันทึกใน LocalStorage):
+  1. Mint (ค่าเริ่มต้น): เขียวมิ้นต์ #56DC8F + ทองแชมเปญ #C8A858 + เขียวเข้ม #169C58
+  2. Purple: ม่วง-ลาเวนเดอร์อ่อน #7C3AED / #EDE9FE
+  3. Sky: ฟ้าสกาย #38BDF8 / #0EA5E9
+  4. Blue: น้ำเงินเข้ม #2563EB / #1E40AF
+- โครงสร้างหน้าจอหลัก:
+  - Sidebar ด้านซ้าย (Slide-over Drawer บนมือถือ): โลโก้ห้องเรียน, เมนูหลัก (หน้าแรก / คอร์สเรียนทั้งหมด / กำลังเรียนอยู่ / เรียนจบแล้ว), ตัวกรองหมวดหมู่วิชาพร้อมตัวเลขจำนวนคอร์ส, และปุ่มสลับเข้าสู่ "โหมดหลังบ้านคุณครู (Teacher Admin)"
+  - Top Bar: ช่องค้นหาคอร์สและบทเรียนแบบ Real-time (รองรับคีย์ลัด Ctrl + K), ปุ่มแจ้งเตือน (Auto Mark Read เมื่อเปิดดู + Clear all), และเมนูโปรไฟล์ (แสดงชื่อนักเรียน/รหัสนักเรียน, สลับ 4 ธีมสี, Export/Import ข้อมูล)
+  - Hero Banner ด้านบน: ข้อความต้อนรับนักเรียน + การ์ดสถิติ Frosted Glass แสดงจำนวนคอร์สทั้งหมด, บทเรียนที่เรียนจบแล้ว, และวงแหวนเปอร์เซ็นต์ความคืบหน้ารวม
+  - พื้นที่กลาง (Visual Course Cards): แสดงการ์ดคอร์สเรียนแต่ละคอร์สพร้อมภาพปกสวยๆ, ชื่อวิชา/ระดับชั้น, จำนวนบทเรียน, แถบ Progress Bar ของนักเรียนคนนั้น, และป้ายสถานะ (ยังไม่เริ่ม / กำลังเรียน / ผ่านครบแล้ว)
+
+2. ระบบการเรียนแบบเป็นขั้นตอน ข้ามขั้นไม่ได้ (Strict Sequential Learning):
+- เมื่อนักเรียนคลิกเข้าคอร์สเรียน จะเห็นรายการบทเรียนเรียงตามลำดับขั้นตอนชัดเจน (Step 1 → Step 2 → Step 3 ...)
+- บทเรียนที่ยังไม่ถึงจะถูกล็อกด้วยไอคอนแม่กุญแจ (Locked) และไม่สามารถกดข้ามไปเปิดดูเนื้อหาได้
+- นักเรียนต้องเรียนบทปัจจุบันให้เสร็จก่อน (เช่น ดูวิดีโอ / อ่านเอกสาร / ทำสื่อ HTML / กดปุ่ม "เรียนจบบทนี้แล้ว" หรือตอบคำถามเช็กความเข้าใจท้ายบทให้ผ่าน) ระบบจึงจะปลดล็อกบทถัดไปให้อัตโนมัติ พร้อมบันทึกความคืบหน้าและอัปเดต Progress Bar ทันที
+- มีระบบ Session Memory จำหน้าคอร์สและบทเรียนล่าสุดที่นักเรียนเปิดค้างไว้ (สลับแอปบนมือถือแล้วกลับมาไม่หลุดจากบทเรียนเดิม)
+- หน้าลงชื่อนักเรียนแบบง่าย (กรอกชื่อ-นามสกุล / เลขที่ / ห้อง) เพื่อบันทึกประวัติการเรียนแยกแต่ละคนได้
+
+3. รองรับเนื้อหาบทเรียนครบ 4 รูปแบบ (Multi-Format Lesson Viewer):
+ในแต่ละบทเรียนสามารถแสดงเนื้อหาได้ทั้ง 4 แบบอย่างสวยงามในหน้าเดียวกัน:
+  1. เอกสาร (Document): รองรับลิงก์ PDF / Google Docs / Google Slides พร้อมปุ่มเปิดอ่านแบบเต็มจอและดาวน์โหลด
+  2. เว็บไซต์ไฟล์ HTML (Interactive HTML Lesson): รองรับการอัปโหลดไฟล์ .html หรือวางโค้ด HTML โดยแสดงผลให้เรียนและโต้ตอบได้จริงภายในหน้าบทเรียนผ่าน &lt;iframe sandbox="allow-scripts allow-forms allow-same-origin"&gt; อย่างปลอดภัย พร้อมปุ่มขยายเต็มจอ (Fullscreen)
+  3. ลิงก์วิดีโอ (Video): รองรับลิงก์ YouTube, Vimeo, และ Google Drive Video โดยแปลงเป็นหน้าต่างเล่นวิดีโอฝัง (Embed Player) ให้อัตโนมัติ
+  4. ลิงก์ข้อมูล / แหล่งเรียนรู้ (External Link): แสดงเป็นการ์ดลิงก์พร้อมคำอธิบายสั้นๆ และปุ่มเปิดศึกษาในแท็บใหม่
+- เสริม: รองรับการเพิ่มคำถามเช็กความเข้าใจสั้นๆ ท้ายบท (Mini Quiz แบบปรนัย) เพื่อใช้เป็นเงื่อนไขก่อนปลดล็อกบทถัดไป (เลือกเปิด/ปิดได้ในแต่ละบท)
+
+4. ระบบหลังบ้านสำหรับคุณครู (Teacher Admin Panel):
+- เข้าใช้งานผ่านปุ่มโหมดคุณครู (ป้องกันด้วย PIN/รหัสผ่านคุณครู ตั้งค่าได้ใน .env เช่น VITE_TEACHER_PIN)
+- จัดการคอร์สเรียน: สร้าง / แก้ไข / ลบ คอร์สเรียน (ชื่อคอร์ส, หมวดหมู่/ระดับชั้น, คำอธิบาย, ภาพปก)
+- จัดการบทเรียนภายในคอร์ส:
+  - เพิ่ม / แก้ไข / ลบ บทเรียน และกดปุ่ม "เลื่อนขึ้น / เลื่อนลง" เพื่อจัดลำดับขั้นตอนการเรียน
+  - เลือกเพิ่มเนื้อหาได้ครบทั้ง 4 ประเภท (เอกสาร, อัปโหลดไฟล์ .html หรือวางโค้ด HTML, ลิงก์วิดีโอ, ลิงก์ข้อมูล)
+  - ติ๊กตั้งค่าเงื่อนไขการผ่านบทเรียน (กดยืนยันเรียนจบ หรือ ต้องทำ Quiz ท้ายบทผ่าน)
+- หน้าติดตามความคืบหน้านักเรียน (Student Progress Dashboard): ดูรายชื่อนักเรียนที่เข้าเรียน, คอร์สที่เรียน, บทที่ผ่านแล้ว (%), และส่งออกรายงานเป็นไฟล์ CSV ได้
+
+5. โครงสร้างทางเทคนิคและการต่อยอดฟรี 100%:
+- ใช้ React + TypeScript + Tailwind CSS + Lucide Icons (Vite)
+- มี Mock Data คอร์สเรียนตัวอย่าง 3–4 คอร์สที่ดูสมจริงและทดลองเรียนแบบปลดล็อกทีละขั้นได้จริงตั้งแต่เปิดเว็บครั้งแรก (รวมตัวอย่างบทเรียนที่เป็น YouTube, เอกสาร, ลิงก์ข้อมูล, และสื่อ Interactive HTML)
+- บันทึกข้อมูลลง LocalStorage อัตโนมัติ พร้อมระบบ Auto Cloud Sync กับ Supabase โดยแยก Schema ชื่อ "classroom" (เช่น classroom.courses, classroom.lessons, classroom.student_progress) เพื่อแชร์ 1 โปรเจกต์ Supabase Free Tier ร่วมกับแอปอื่นได้โดยไม่กระทบ schema public และ reminder
+- สร้างไฟล์ supabase/classroom_schema.sql (รวมคำสั่งสร้าง schema, ตาราง, GRANT สิทธิ์ และ RLS policy), ไฟล์ .env.example, ตั้งค่า .gitignore ป้องกัน .env หลุดขึ้น Git, และรองรับการ Deploy ฟรีบน Cloudflare Pages (NODE_VERSION=22)</pre>
+        </div>
+
+        <div class="tip">
+          <strong>คำแนะนำตอนเริ่มสร้างโปรเจกต์ใหม่:</strong>
+          สร้างโฟลเดอร์ใหม่แยกจากโปรเจกต์ Reminder (เช่น <code>e:\classroom</code>) เปิด Workspace ใหม่ แล้ววาง Prompt ด้านบนลงไปได้เลยครับ จากนั้นใช้ Supabase โปรเจกต์เดิม (<code>Dashboard / MyApps-Hub</code>) โดยเพิ่มคำว่า <code>classroom</code> ใน <strong>Exposed schemas</strong> คู่กับ <code>public</code> และ <code>reminder</code> และ Deploy ขึ้น Cloudflare Pages ตามคู่มือใน <code>deploy-guide.html</code> ได้ฟรี 100% เลยครับ!
+        </div>
+      </section>
+
+      <footer>
+        Online Classroom LMS Master Prompt • Built for Thai Educators • Ready for Supabase &amp; Cloudflare Pages
+      </footer>
+    </div>
+
+    <script>
+      function copyPrompt(btn) {
+        const text = document.getElementById('prompt-text').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          const original = btn.innerText;
+          btn.innerText = 'คัดลอกเรียบร้อย! ✓';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.innerText = original;
+            btn.classList.remove('copied');
+          }, 2000);
+        });
+      }
+    </script>
+  </body>
+</html>

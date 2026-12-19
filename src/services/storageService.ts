@@ -78,6 +78,7 @@ export const localStorageRepository: PinoraRepository = {
 
 interface SupabaseBoardRow {
   id: string;
+  user_id?: string;
   title: string;
   category: string;
   icon: Board['icon'];
@@ -100,8 +101,9 @@ interface SupabaseBoardRow {
   sort_order: number;
 }
 
-const boardToRow = (b: Board, index: number): SupabaseBoardRow => ({
+const boardToRow = (b: Board, index: number, userId: string): SupabaseBoardRow => ({
   id: b.id,
+  user_id: userId,
   title: b.title,
   category: b.category,
   icon: b.icon,
@@ -168,10 +170,10 @@ export const supabaseCloudSync = {
     return (data as SupabaseBoardRow[]).map(rowToBoard);
   },
 
-  async syncBoards(boards: Board[]): Promise<void> {
+  async syncBoards(boards: Board[], userId: string): Promise<void> {
     if (!supabase) return;
 
-    const rows = boards.map((b, idx) => boardToRow(b, idx));
+    const rows = boards.map((b, idx) => boardToRow(b, idx, userId));
 
     // Upsert all current boards
     if (rows.length > 0) {
