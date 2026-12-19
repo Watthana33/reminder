@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Board, ItemType } from '../types/pinora';
+import { sanitizeExternalUrl } from '../utils/security';
 
 interface BoardDetailModalProps {
   board: Board | null;
@@ -262,11 +263,11 @@ export const BoardDetailModal: React.FC<BoardDetailModalProps> = ({
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
-                        {item.url && (
+                        {sanitizeExternalUrl(item.url) && (
                           <a
-                            href={item.url}
+                            href={sanitizeExternalUrl(item.url)}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             className="rounded-lg p-1.5 text-[var(--brand)] bg-[var(--brand-soft)]/60 sm:bg-transparent hover:bg-[var(--brand-soft)]"
                             title="Open link"
                           >

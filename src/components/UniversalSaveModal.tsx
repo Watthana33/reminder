@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { Board, BoardItem, ItemType } from '../types/pinora';
+import { MAX_IMAGE_UPLOAD_BYTES, sanitizeExternalUrl } from '../utils/security';
 
 type SaveMode = ItemType | 'task';
 
@@ -189,6 +190,10 @@ export const UniversalSaveModal: React.FC<UniversalSaveModalProps> = ({
     setFileExt(ext);
 
     if (file.type.startsWith('image/')) {
+      if (file.size > MAX_IMAGE_UPLOAD_BYTES) {
+        setPasteNotice('ไฟล์รูปภาพใหญ่เกิน 5 MB กรุณาย่อขนาดหรือใช้ลิงก์ Google Drive แทน');
+        return;
+      }
       setMode('image');
       const reader = new FileReader();
       reader.onload = () => {
@@ -247,14 +252,20 @@ export const UniversalSaveModal: React.FC<UniversalSaveModalProps> = ({
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const safeUrl = sanitizeExternalUrl(url);
+    const safeThumb =
+      thumbnail.startsWith('data:image/') || thumbnail.startsWith('/images/')
+        ? thumbnail
+        : sanitizeExternalUrl(thumbnail);
+
     onSaveItem(boardId, {
       type: mode,
       title: finalTitle,
-      url: url.trim() || undefined,
+      url: safeUrl,
       content: content.trim() || undefined,
       thumbnail:
-        thumbnail.trim() ||
-        (mode === 'image' && url.trim() ? url.trim() : undefined) ||
+        safeThumb ||
+        (mode === 'image' && safeUrl ? safeUrl : undefined) ||
         (mode === 'video'
           ? 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=600&q=80'
           : undefined),

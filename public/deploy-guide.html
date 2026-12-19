@@ -860,9 +860,11 @@ git push</pre>
 
 โครงสร้างทางเทคนิค, ความปลอดภัย และการต่อยอด Cloud ฟรี 100%:
 - ใช้ React + TypeScript + Tailwind CSS + Lucide Icons (Vite)
-- ระบบความปลอดภัย (Supabase Auth &amp; Strict RLS):
-  - มีหน้า Login / Sign Up สไตล์ Glassmorphism เข้ากับ 4 ธีม (ทำงานเมื่อตั้งค่า .env และจำ Session อัตโนมัติเหมือน LINE ล็อกอินครั้งเดียวเข้าใช้ได้ตลอด พร้อมปุ่ม Sign Out ในเมนูโปรไฟล์)
-  - ผูกข้อมูลบอร์ดกับ user_id และล็อก RLS Policy ให้เฉพาะบัญชีเจ้าของ (auth.uid() = user_id) เท่านั้นที่เข้าถึงและแก้ไขข้อมูลใน reminder.boards ได้
+- ระบบความปลอดภัยระดับ Production (Security Hardening):
+  - มีหน้า Login / Sign Up สไตล์ Glassmorphism เข้ากับ 4 ธีม (Supabase Auth ล็อกอินครั้งเดียวจำ Session อัตโนมัติเหมือน LINE, เข้ารหัสรหัสผ่านด้วย bcrypt ฝั่งเซิร์ฟเวอร์ และป้องกัน SQL Injection ด้วย Parameterized Queries ผ่าน Supabase SDK)
+  - ปุ่ม Sign Out ในเมนูโปรไฟล์พร้อมล้างข้อมูลแคช/Session/Draft ใน LocalStorage ทันทีเมื่อออกจากระบบ (ปลอดภัยเมื่อใช้คอมสาธารณะ)
+  - ผูกข้อมูลบอร์ดกับ user_id และล็อก Strict RLS Policy ให้เฉพาะบัญชีเจ้าของ (auth.uid() = user_id) เท่านั้นที่เข้าถึงและแก้ไขข้อมูลใน reminder.boards ได้
+  - ป้องกัน XSS / Protocol Injection ด้วยฟังก์ชัน sanitizeExternalUrl (อนุญาตเฉพาะ http/https/mailto) + จำกัดขนาดไฟล์รูปภาพอัปโหลดไม่เกิน 5 MB + เพิ่มไฟล์ public/_headers ตั้งค่า HTTP Security Headers (X-Frame-Options: DENY, X-Content-Type-Options: nosniff, Referrer-Policy, Permissions-Policy) สำหรับ Cloudflare Pages
 - บันทึกข้อมูลลง LocalStorage อัตโนมัติ พร้อมระบบ Auto Cloud Sync กับ Supabase โดยแยก Schema ชื่อ "reminder" (ตาราง reminder.boards) เพื่อแชร์ 1 โปรเจกต์ Supabase Free Tier ร่วมกับแอปอื่นได้โดยไม่กระทบข้อมูลใน schema public
 - สร้างไฟล์ supabase/reminder_schema.sql (รวมคำสั่งสร้าง schema, ตารางพร้อมคอลัมน์ user_id, GRANT สิทธิ์ และ Strict RLS policy), ไฟล์ .env.example, และตั้งค่า .gitignore ป้องกันไฟล์ .env หลุดขึ้น Git
 - สร้างไฟล์ GitHub Actions (.github/workflows/supabase-keep-alive.yml) สำหรับยิง Ping ปลุก Supabase ทุกๆ 4 วันอัตโนมัติเพื่อป้องกันการ Pause 7 วัน

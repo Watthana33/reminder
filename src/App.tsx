@@ -611,7 +611,19 @@ export function App() {
   const handleSignOut = async () => {
     if (!supabase) return;
     await supabase.auth.signOut();
-    showToast('ออกจากระบบเรียบร้อยแล้ว');
+    // Clear sensitive local cache on Sign Out (protects shared/school PCs)
+    try {
+      window.localStorage.removeItem('reminder_workspace_v2');
+      window.localStorage.removeItem(SESSION_STORAGE_KEY);
+      window.localStorage.removeItem('reminder_save_draft_v1');
+    } catch {
+      // ignore
+    }
+    setWorkspace(INITIAL_WORKSPACE);
+    setSelectedBoardId(null);
+    setSaveModalOpen(false);
+    setSearchQuery('');
+    showToast('ออกจากระบบและล้างข้อมูลแคชในเครื่องเรียบร้อยแล้ว');
   };
 
   const navHeading: Record<NavSection, string> = {
