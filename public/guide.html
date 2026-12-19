@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>คู่มือการใช้งาน Reminder — Personal Visual Bookmark &amp; Second Brain</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --brand: #169c58;
+        --brand-bright: #56dc8f;
+        --brand-soft: #e6faf0;
+        --gold: #c8a858;
+        --gold-soft: #f7f1e1;
+        --text: #112a22;
+        --muted: #4b635b;
+        --border: #d6f3e3;
+        --bg: #f6f8f5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 10% 8%, rgba(86, 220, 143, 0.16), transparent 36%),
+          radial-gradient(circle at 90% 10%, rgba(200, 168, 88, 0.14), transparent 34%),
+          var(--bg);
+        line-height: 1.7;
+      }
+
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 36px 20px 72px;
+      }
+
+      .hero {
+        background: linear-gradient(135deg, #0b3b28, #169c58 62%, #2ec474);
+        color: #ffffff;
+        border-radius: 26px;
+        padding: 36px 32px;
+        box-shadow: 0 20px 44px -18px rgba(11, 59, 40, 0.42);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(200, 168, 88, 0.28);
+        border: 1px solid rgba(223, 194, 118, 0.55);
+        color: #f9ecc6;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+      }
+
+      .hero h1 {
+        margin: 14px 0 8px;
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .hero p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 15.5px;
+        max-width: 680px;
+      }
+
+      .hero-actions {
+        margin-top: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .btn-light {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff;
+        color: #0f7a43;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.22);
+      }
+
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 24px 0 28px;
+      }
+
+      .toc a {
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid var(--border);
+        padding: 7px 14px;
+        border-radius: 999px;
+        transition: all 150ms ease;
+      }
+
+      .toc a:hover {
+        background: var(--brand-soft);
+        border-color: var(--brand-bright);
+        color: #0f7a43;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 26px 28px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 26px -14px rgba(22, 156, 88, 0.14);
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 14px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+        margin-top: 12px;
+      }
+
+      .mini-box {
+        background: #f9fcfa;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+      }
+
+      .mini-box h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .mini-box p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .swatch-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff;
+        border: 1px solid #e5ece8;
+        border-radius: 999px;
+        padding: 6px 14px 6px 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        display: inline-block;
+      }
+
+      kbd {
+        display: inline-block;
+        padding: 2px 8px;
+        font-family: "Inter", monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: #0f7a43;
+        background: var(--brand-soft);
+        border: 1px solid #a8ecc4;
+        border-radius: 7px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 13.5px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 11px 12px;
+        border-bottom: 1px solid #e6f0ea;
+      }
+
+      th {
+        background: #f3fbf6;
+        color: #0f7a43;
+        font-weight: 700;
+      }
+
+      .tip {
+        margin-top: 14px;
+        background: var(--gold-soft);
+        border-left: 4px solid var(--gold);
+        border-radius: 12px;
+        padding: 13px 16px;
+        font-size: 13.5px;
+        color: #4d3e18;
+      }
+
+      ul {
+        margin: 8px 0 0;
+        padding-left: 20px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      li {
+        margin-bottom: 6px;
+      }
+
+      footer {
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="hero">
+        <span class="hero-badge">USER GUIDE • VERSION 1.0</span>
+        <h1>คู่มือการใช้งาน Reminder</h1>
+        <p>
+          Web App แนว Personal Visual Bookmark &amp; Second Brain (Save it. Keep it. Find it.)
+          สำหรับเก็บลิงก์ Facebook, เว็บเรียนรู้, รูปภาพ, วิดีโอ, ไฟล์ และโน้ตสำคัญ
+          แทนการส่งเก็บไว้ในกลุ่มไลน์คนเดียวแล้วหาไม่เจอ
+        </p>
+        <div class="hero-actions">
+          <a href="/" class="btn-light">เปิดแอป Reminder →</a>
+          <a href="/deploy-guide.html" class="btn-light" style="background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.35); box-shadow: none;">คู่มือ Deploy ขึ้น GitHub &amp; Cloudflare →</a>
+        </div>
+      </header>
+
+      <nav class="toc">
+        <a href="#quickstart">1. เริ่มต้นใช้งาน</a>
+        <a href="#universal-save">2. วิธีเซฟลิงก์ / ไฟล์</a>
+        <a href="#search-filter">3. ค้นหาและกรองข้อมูล</a>
+        <a href="#themes">4. สลับ 4 ธีมสี</a>
+        <a href="#backup">5. สำรองข้อมูล &amp; ต่อยอด Cloud</a>
+      </nav>
+
+      <!-- Section 1 -->
+      <section class="card" id="quickstart">
+        <h2><span class="step-num">1</span> ภาพรวมหน้าจอและการจัดการบอร์ด</h2>
+        <div class="grid-2">
+          <div class="mini-box">
+            <h3>สร้างบอร์ดใหม่ (+ New Board)</h3>
+            <p>
+              กดปุ่ม <strong>+ New Board</strong> ที่แถบซ้าย หรือปุ่ม <strong>สร้างบอร์ดใหม่</strong> บนแบนเนอร์
+              ตั้งชื่อหมวดหมู่ เลือกไอคอน ภาพปก และเพิ่ม Checklist เริ่มต้นได้ทันที
+            </p>
+          </div>
+          <div class="mini-box">
+            <h3>เปิดดูรายละเอียดในบอร์ด</h3>
+            <p>
+              คลิกที่การ์ดบอร์ดใดก็ได้เพื่อเปิดดูทุกลิงก์ รูปภาพ วิดีโอ ไฟล์ โน้ต และจัดการรายการ Checklist ภายในบอร์ดนั้น
+            </p>
+          </div>
+          <div class="mini-box">
+            <h3>ติ๊ก Checklist ได้จากหน้าหลัก</h3>
+            <p>
+              กดติ๊กถูกที่รายการ Checklist บนการ์ดได้ทันที Progress Bar และตัวเลข <strong>Completed</strong> ด้านบนจะอัปเดตแบบ Real-time
+            </p>
+          </div>
+          <div class="mini-box">
+            <h3>จัดระเบียบด้วย Pin / Archive / Trash</h3>
+            <p>
+              กดปุ่ม <strong>...</strong> มุมขวาบนของการ์ด เพื่อปักหมุดไว้บนสุด, ย้ายไปเก็บใน Archive หรือย้ายไป Trash (กู้คืนได้)
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="card" id="universal-save">
+        <h2><span class="step-num">2</span> วิธีเก็บลิงก์ Facebook / เว็บเรียนรู้ / ไฟล์ (Universal Save)</h2>
+        <p style="margin: 0 0 10px; font-size: 14px; color: var(--muted)">
+          ออกแบบมาให้บันทึกได้เร็วที่สุดแทนการส่งเข้ากลุ่มไลน์คนเดียว โดยมีให้เลือกใช้ 3 วิธี:
+        </p>
+        <ul>
+          <li>
+            <strong>วิธีที่ 1 — กดวางทันที (<kbd>Ctrl</kbd> + <kbd>V</kbd>):</strong>
+            เมื่อก๊อปลิงก์จาก Facebook หรือเว็บอื่นๆ มาแล้ว แค่เปิดหน้า Reminder แล้วกด <kbd>Ctrl</kbd> + <kbd>V</kbd>
+            หน้าต่าง Universal Save จะเด้งขึ้นมาพร้อมตรวจจับประเภท (Link / Video / Image / Note) ให้อัตโนมัติ
+          </li>
+          <li>
+            <strong>วิธีที่ 2 — ลากวาง (Drag &amp; Drop):</strong>
+            ลากไฟล์รูปภาพ, PDF, ZIP หรือลิงก์มาวางลงบนการ์ด <strong>+ Add New Card</strong> ได้เลย
+          </li>
+          <li>
+            <strong>วิธีที่ 3 — ปุ่ม Quick Save:</strong>
+            กดปุ่ม <strong>Quick Save</strong> ด้านบนขวา หรือกดที่การ์ด <strong>+ Add New Card</strong>
+            เพื่อเลือกประเภทที่ต้องการเก็บ (Link, Note, Image, Video, File, Task) และติดแท็ก เช่น <code>#facebook</code>, <code>#ai</code>, <code>#อ่านทีหลัง</code>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="card" id="search-filter">
+        <h2><span class="step-num">3</span> คีย์ลัด การค้นหา และ Quick Filters</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>คีย์ลัด / เครื่องมือ</th>
+              <th>การทำงาน</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><kbd>Ctrl</kbd> + <kbd>K</kbd> (หรือ <kbd>Cmd</kbd> + <kbd>K</kbd>)</td>
+              <td>กระโดดไปช่อง Global Search ทันที ค้นหาแบบ Real-time ทั้งชื่อบอร์ด ลิงก์ โน้ต แท็ก และ Checklist</td>
+            </tr>
+            <tr>
+              <td><kbd>Ctrl</kbd> + <kbd>V</kbd></td>
+              <td>วางลิงก์หรือข้อความที่ก๊อปมาเพื่อเปิดหน้าต่างบันทึกทันที</td>
+            </tr>
+            <tr>
+              <td><kbd>Esc</kbd></td>
+              <td>ปิดหน้าต่าง Modal หรือล้างคำค้นหาที่พิมพ์ค้างไว้</td>
+            </tr>
+            <tr>
+              <td><strong>Quick Filters (แถบซ้าย)</strong></td>
+              <td>กดกรองดูเฉพาะบอร์ดที่มี <em>Images, Videos, Files, Links</em> หรือ <em>Tasks</em> พร้อมตัวเลขจำนวนจริง</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Section 4 -->
+      <section class="card" id="themes">
+        <h2><span class="step-num">4</span> การสลับ 4 ธีมสี (จำค่าอัตโนมัติ)</h2>
+        <p style="margin: 0; font-size: 14px; color: var(--muted)">
+          คุณสามารถคลิกปุ่มวงกลมสี 4 สีบนแถบ Top Bar ด้านบนขวา (หรือในเมนูโปรไฟล์บนมือถือ) เพื่อสลับบรรยากาศของเว็บได้ทันที โดยระบบจะบันทึกธีมที่เลือกลงเครื่องให้อัตโนมัติ:
+        </p>
+        <div class="swatches">
+          <span class="swatch-pill"><span class="dot" style="background: #56dc8f"></span>เขียวมิ้นต์ + ทอง (Mint)</span>
+          <span class="swatch-pill"><span class="dot" style="background: #7c3aed"></span>ม่วงลาเวนเดอร์ (Purple — ต้นฉบับ)</span>
+          <span class="swatch-pill"><span class="dot" style="background: #38bdf8"></span>ฟ้าสกาย (Sky)</span>
+          <span class="swatch-pill"><span class="dot" style="background: #2563eb"></span>น้ำเงินเข้ม (Blue)</span>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section class="card" id="backup">
+        <h2><span class="step-num">5</span> การสำรองข้อมูล และแนวทางต่อยอด Cloud ฟรีระยะยาว</h2>
+        <ul>
+          <li>
+            <strong>LocalStorage อัตโนมัติ:</strong> ข้อมูลทุกอย่างถูกบันทึกไว้ในเบราว์เซอร์ของคุณอัตโนมัติ (คีย์ <code>reminder_workspace_v2</code>)
+          </li>
+          <li>
+            <strong>Export Backup (JSON):</strong> กดที่รูปโปรไฟล์มุมขวาบน → เลือก <strong>Export Backup (JSON)</strong> เพื่อดาวน์โหลดไฟล์สำรองเก็บไว้ในคอมหรือ Google Drive ได้ตลอดเวลา
+          </li>
+          <li>
+            <strong>แนวทาง Hybrid ฟรี 100% ระยะยาว:</strong> ใช้ <strong>Supabase (หรือ Neon / Firebase)</strong> เก็บข้อมูลลิงก์ โน้ต และ Checklist (เพราะค้นหาเร็วมาก) และเก็บไฟล์ขนาดใหญ่/วิดีโอใน <strong>Google Drive</strong> แล้วนำลิงก์มาแปะใน Reminder
+          </li>
+        </ul>
+        <div class="tip">
+          <strong>เคล็ดลับสำหรับคนทำหลายโปรเจกต์บน Supabase Free Tier:</strong>
+          แม้ฟรีจะจำกัด 2 โปรเจกต์ แต่คุณสามารถใช้ <strong>1 โปรเจกต์ร่วมกันหลายแอป</strong> โดยแยกเป็นคนละ Schema (เช่น <code>reminder</code>, <code>app2</code>, <code>test_app</code>) หรือตั้งชื่อตารางแยก Prefix ได้ไม่จำกัดเลยครับ!
+        </div>
+      </section>
+
+      <footer>
+        Reminder — Save it. Keep it. Find it. • Built with React, TypeScript &amp; Tailwind CSS
+      </footer>
+    </div>
+  </body>
+</html>

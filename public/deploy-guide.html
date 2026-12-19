@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>คู่มือ Deploy เว็บขึ้น GitHub &amp; Cloudflare Pages (ฉบับมือใหม่–ใช้งานจริง)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --brand: #169c58;
+        --brand-bright: #56dc8f;
+        --brand-dark: #0f7a43;
+        --brand-soft: #e6faf0;
+        --cf-orange: #f38020;
+        --cf-soft: #fff4eb;
+        --gold: #c8a858;
+        --gold-soft: #f7f1e1;
+        --danger: #e11d48;
+        --danger-soft: #fff1f2;
+        --info: #0284c7;
+        --info-soft: #e0f2fe;
+        --text: #112a22;
+        --muted: #4b635b;
+        --border: #d6f3e3;
+        --bg: #f6f8f5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 10% 6%, rgba(86, 220, 143, 0.16), transparent 36%),
+          radial-gradient(circle at 90% 10%, rgba(243, 128, 32, 0.1), transparent 34%),
+          var(--bg);
+        line-height: 1.72;
+      }
+
+      .container {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 32px 20px 80px;
+      }
+
+      /* Hero Header */
+      .hero {
+        background: linear-gradient(135deg, #0b3b28, #146c43 55%, #1d8f59);
+        color: #ffffff;
+        border-radius: 26px;
+        padding: 36px 32px;
+        box-shadow: 0 20px 44px -18px rgba(11, 59, 40, 0.42);
+      }
+
+      .hero-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+      }
+
+      .badge-gold {
+        background: rgba(200, 168, 88, 0.28);
+        border: 1px solid rgba(223, 194, 118, 0.55);
+        color: #f9ecc6;
+      }
+
+      .badge-cf {
+        background: rgba(243, 128, 32, 0.28);
+        border: 1px solid rgba(253, 186, 116, 0.55);
+        color: #ffedd5;
+      }
+
+      .hero h1 {
+        margin: 14px 0 8px;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+      }
+
+      .hero p {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 15px;
+        max-width: 720px;
+      }
+
+      .hero-actions {
+        margin-top: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .btn-light {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #ffffff;
+        color: var(--brand-dark);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 13.5px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.22);
+      }
+
+      .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13.5px;
+        padding: 9px 18px;
+        border-radius: 999px;
+      }
+
+      /* Navigation Pills */
+      .toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 24px 0 28px;
+      }
+
+      .toc a {
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid var(--border);
+        padding: 7px 14px;
+        border-radius: 999px;
+        transition: all 150ms ease;
+      }
+
+      .toc a:hover {
+        background: var(--brand-soft);
+        border-color: var(--brand-bright);
+        color: var(--brand-dark);
+      }
+
+      /* Section Cards */
+      .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--brand-dark);
+        margin: 34px 0 12px 4px;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 24px 28px;
+        margin-bottom: 18px;
+        box-shadow: 0 10px 26px -14px rgba(22, 156, 88, 0.13);
+      }
+
+      .card h2 {
+        margin: 0 0 12px;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 30px;
+        padding: 0 8px;
+        border-radius: 10px;
+        background: var(--brand-soft);
+        color: var(--brand-dark);
+        font-size: 14px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+
+      .step-num-orange {
+        background: var(--cf-soft);
+        color: #c2410c;
+      }
+
+      .step-num-blue {
+        background: var(--info-soft);
+        color: #0369a1;
+      }
+
+      p {
+        margin: 0 0 10px;
+        font-size: 14.2px;
+        color: var(--muted);
+      }
+
+      ul,
+      ol {
+        margin: 6px 0 12px;
+        padding-left: 22px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      li {
+        margin-bottom: 6px;
+      }
+
+      strong {
+        color: var(--text);
+      }
+
+      /* Code Block with Copy Button */
+      .code-wrap {
+        position: relative;
+        margin: 12px 0 14px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #0f1f1a;
+        border: 1px solid #1f3b31;
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 14px;
+        background: #162c25;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #94b8aa;
+      }
+
+      .copy-btn {
+        background: rgba(86, 220, 143, 0.16);
+        color: #56dc8f;
+        border: 1px solid rgba(86, 220, 143, 0.35);
+        border-radius: 8px;
+        padding: 3px 10px;
+        font-size: 11.5px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 150ms ease;
+      }
+
+      .copy-btn:hover {
+        background: rgba(86, 220, 143, 0.28);
+      }
+
+      .copy-btn.copied {
+        background: #169c58;
+        color: #ffffff;
+        border-color: #169c58;
+      }
+
+      pre {
+        margin: 0;
+        padding: 14px 16px;
+        overflow-x: auto;
+        font-family: "JetBrains Mono", Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.65;
+        color: #e6f7ee;
+      }
+
+      code.inline {
+        font-family: "JetBrains Mono", Consolas, monospace;
+        font-size: 12.5px;
+        background: var(--brand-soft);
+        color: var(--brand-dark);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+
+      /* Callouts */
+      .callout {
+        margin: 14px 0 4px;
+        border-radius: 14px;
+        padding: 13px 16px;
+        font-size: 13.5px;
+      }
+
+      .callout-tip {
+        background: var(--gold-soft);
+        border-left: 4px solid var(--gold);
+        color: #4d3e18;
+      }
+
+      .callout-info {
+        background: var(--info-soft);
+        border-left: 4px solid var(--info);
+        color: #0c4a6e;
+      }
+
+      .callout-warn {
+        background: var(--danger-soft);
+        border-left: 4px solid var(--danger);
+        color: #881337;
+      }
+
+      .callout-success {
+        background: var(--brand-soft);
+        border-left: 4px solid var(--brand);
+        color: #0f5132;
+      }
+
+      /* Tables */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+        font-size: 13.5px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid #e6f0ea;
+      }
+
+      th {
+        background: #f3fbf6;
+        color: var(--brand-dark);
+        font-weight: 700;
+      }
+
+      /* Case Grid */
+      .case-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 16px;
+      }
+
+      .case-card {
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px 22px;
+        box-shadow: 0 8px 22px -14px rgba(22, 156, 88, 0.14);
+      }
+
+      .case-tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 999px;
+        margin-bottom: 8px;
+      }
+
+      .tag-green {
+        background: var(--brand-soft);
+        color: var(--brand-dark);
+      }
+
+      .tag-orange {
+        background: var(--cf-soft);
+        color: #c2410c;
+      }
+
+      .tag-red {
+        background: var(--danger-soft);
+        color: #be123c;
+      }
+
+      .tag-blue {
+        background: var(--info-soft);
+        color: #0369a1;
+      }
+
+      .case-card h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      footer {
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--muted);
+        margin-top: 40px;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+        }
+        .copy-btn,
+        .toc,
+        .hero-actions {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- HERO -->
+      <header class="hero">
+        <div class="hero-badges">
+          <span class="badge badge-gold">PLAYBOOK • REUSABLE FOR ALL PROJECTS</span>
+          <span class="badge badge-cf">GitHub + Cloudflare Pages + Supabase</span>
+        </div>
+        <h1>คู่มือ Deploy เว็บขึ้น GitHub &amp; Cloudflare Pages</h1>
+        <p>
+          คู่มือฉบับจับมือทำสำหรับมือใหม่ ตั้งแต่การนำโปรเจกต์ขึ้นออนไลน์ครั้งแรก (ขั้นตอน 1–6),
+          วิธีอัปเดตโค้ดเพิ่มฟีเจอร์ใหม่ในรอบถัดไป, จนถึงการแก้ปัญหาจริงที่เจอบ่อยในการพัฒนาเว็บ
+          ใช้เป็นคู่มืออ้างอิงได้กับทุกโปรเจกต์ในอนาคตครับ
+        </p>
+        <div class="hero-actions">
+          <a href="/" class="btn-light">← กลับหน้าแอป Reminder</a>
+          <a href="/guide.html" class="btn-outline">คู่มือการใช้งานแอป</a>
+        </div>
+      </header>
+
+      <!-- TOC -->
+      <nav class="toc">
+        <a href="#part1">ส่วนที่ 1: Deploy ครั้งแรก (ขั้น 1–6)</a>
+        <a href="#part2">ส่วนที่ 2: อัปเดตโค้ด / เพิ่มฟีเจอร์ใหม่</a>
+        <a href="#part3">ส่วนที่ 3: เคสที่เจอบ่อย &amp; วิธีแก้</a>
+        <a href="#cheatsheet">สรุปคำสั่ง Git ที่ใช้บ่อย</a>
+        <a href="#reminder-prompt">Prompt สำหรับสร้างระบบ Reminder</a>
+      </nav>
+
+      <!-- =========================================================
+           PART 1: FIRST-TIME DEPLOY (STEPS 1 - 6)
+           ========================================================= -->
+      <div class="section-title" id="part1">ส่วนที่ 1 — การนำโปรเจกต์ขึ้นออนไลน์ครั้งแรก (ขั้นตอนที่ 1–6)</div>
+
+      <section class="card">
+        <h2><span class="step-num">1</span> เตรียมไฟล์ .gitignore และดันโค้ดขึ้น GitHub ครั้งแรก</h2>
+        <p>
+          ก่อนส่งโค้ดขึ้น GitHub ทุกครั้ง ต้องมั่นใจว่าไฟล์ <code class="inline">.gitignore</code> มีบรรทัด
+          <code class="inline">.env</code> เพื่อป้องกันรหัสผ่าน/API Key หลุดขึ้นอินเทอร์เน็ต จากนั้นสร้าง Repository ใหม่บน
+          <a href="https://github.com/new" target="_blank" rel="noreferrer" style="color: var(--brand-dark); font-weight: 600;">GitHub</a>
+          (ไม่ต้องติ๊ก Add README) แล้วรันคำสั่งนี้ในโฟลเดอร์โปรเจกต์:
+        </p>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>PowerShell / Terminal — ทำเฉพาะครั้งแรกของโปรเจกต์</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre>git init
+git status
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin https://github.com/ชื่อผู้ใช้ของคุณ/ชื่อRepoของคุณ.git
+git push -u origin main</pre>
+        </div>
+
+        <div class="callout callout-tip">
+          <strong>เช็กก่อน Push:</strong> ตอนพิมพ์ <code class="inline">git status</code> ให้กวาดตาดูว่า <strong>ไม่มีไฟล์ .env</strong> โผล่ในรายการสีเขียว (มีแค่ <code class="inline">.env.example</code> ได้ปกติครับ)
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step-num step-num-orange">2</span> เข้า Cloudflare Dashboard และเลือกแท็บ Pages</h2>
+        <ol>
+          <li>เข้าเว็บ <a href="https://dash.cloudflare.com/" target="_blank" rel="noreferrer" style="color: var(--brand-dark); font-weight: 600;">dash.cloudflare.com</a> แล้วล็อกอิน (สมัครฟรีไม่ต้องใช้บัตรเครดิต)</li>
+          <li>แถบเมนูด้านซ้าย คลิก <strong>Workers &amp; Pages</strong></li>
+          <li>กดปุ่มสีน้ำเงิน <strong>Create</strong> (มุมขวาบน)</li>
+          <li>
+            <strong>จุดสำคัญที่มือใหม่มักกดผิด:</strong> ด้านบนจะมี 2 แท็บคือ <em>Workers</em> กับ <em>Pages</em>
+            ให้คลิกสลับไปที่แท็บ <strong>Pages</strong> → กดปุ่ม <strong>Import an existing Git repository</strong> (หรือ Connect to Git)
+          </li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2><span class="step-num step-num-orange">3</span> เชื่อมต่อ GitHub และเลือก Repository</h2>
+        <ol>
+          <li>กดปุ่ม <strong>Connect GitHub</strong> แล้วอนุญาตให้ Cloudflare เข้าถึงบัญชี GitHub ของคุณ</li>
+          <li>เลือก Repository โปรเจกต์ที่ต้องการ (เช่น <code class="inline">reminder-app</code>)</li>
+          <li>กดปุ่ม <strong>Begin setup</strong></li>
+        </ol>
+      </section>
+
+      <section class="card">
+        <h2><span class="step-num step-num-orange">4</span> ตั้งค่า Build Settings (สำหรับ React + Vite)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ช่องตั้งค่า</th>
+              <th>ค่าที่ต้องกรอก</th>
+              <th>คำอธิบาย</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Project name</strong></td>
+              <td><code class="inline">reminder-app</code> (ตั้งเองได้)</td>
+              <td>จะเป็นชื่อลิงก์เว็บ เช่น <code class="inline">reminder-app.pages.dev</code></td>
+            </tr>
+            <tr>
+              <td><strong>Production branch</strong></td>
+              <td><code class="inline">main</code></td>
+              <td>ทุกครั้งที่ push เข้า branch <code class="inline">main</code> เว็บจริงจะอัปเดตเอง</td>
+            </tr>
+            <tr>
+              <td><strong>Framework preset</strong></td>
+              <td><code class="inline">Vite</code></td>
+              <td>เลือก Vite เพื่อเติมค่ามาตรฐานให้อัตโนมัติ</td>
+            </tr>
+            <tr>
+              <td><strong>Build command</strong></td>
+              <td><code class="inline">npm run build</code></td>
+              <td>คำสั่งแปลงโค้ด React/TS เป็นไฟล์พร้อมใช้งาน</td>
+            </tr>
+            <tr>
+              <td><strong>Build output directory</strong></td>
+              <td><code class="inline">dist</code></td>
+              <td>โฟลเดอร์ปลายทางที่ Vite สร้างหลัง Build เสร็จ</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2><span class="step-num step-num-orange">5</span> ใส่ค่า .env ใน Environment Variables</h2>
+        <p>
+          เลื่อนลงมาที่หัวข้อ <strong>Environment variables (advanced)</strong> กด <strong>Add variable</strong> แล้วเพิ่มตัวแปรให้ครบตามไฟล์ <code class="inline">.env</code> ของโปรเจกต์นั้นๆ:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Variable name</th>
+              <th>Value (ตัวอย่าง)</th>
+              <th>เหตุผล</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inline">NODE_VERSION</code></td>
+              <td><code class="inline">22</code></td>
+              <td><strong>แนะนำมาก!</strong> ป้องกัน Build พังจาก Node เวอร์ชันเก่า (Vite 8 ใช้ Node 20+/22)</td>
+            </tr>
+            <tr>
+              <td><code class="inline">VITE_SUPABASE_URL</code></td>
+              <td><code class="inline">https://xxxx.supabase.co</code></td>
+              <td>URL ของโปรเจกต์ Supabase</td>
+            </tr>
+            <tr>
+              <td><code class="inline">VITE_SUPABASE_ANON_KEY</code></td>
+              <td><code class="inline">eyJhbGciOiJI...</code></td>
+              <td>Public anon key ของ Supabase</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2><span class="step-num step-num-orange">6</span> กด Save and Deploy และทดสอบเว็บจริง</h2>
+        <ol>
+          <li>กดปุ่ม <strong>Save and Deploy</strong> แล้วรอ Cloudflare ทำงานประมาณ 1–2 นาที</li>
+          <li>เมื่อขึ้น <strong>Success! Your site is live!</strong> จะได้ลิงก์ <code class="inline">https://ชื่อโปรเจกต์.pages.dev</code> พร้อม HTTPS ฟรี</li>
+          <li>ลองเปิดบนมือถือ แล้วกด <strong>Add to Home Screen</strong> จะได้ไอคอนเหมือนแอปบนหน้าจอมือถือเลย!</li>
+        </ol>
+      </section>
+
+      <!-- =========================================================
+           PART 2: UPDATING CODE / ADDING NEW FEATURES
+           ========================================================= -->
+      <div class="section-title" id="part2">ส่วนที่ 2 — ขั้นตอนเมื่อแก้ไขโค้ดหรือเพิ่มฟีเจอร์ใหม่ (รอบที่ 2 เป็นต้นไป)</div>
+
+      <section class="card">
+        <h2><span class="step-num step-num-blue">A</span> คำสั่ง Git เมื่อแก้โค้ดเสร็จแล้วต้องการอัปเดตเว็บจริง</h2>
+        <p>
+          เมื่อโปรเจกต์เคยอัปขึ้น GitHub ไปแล้ว <strong>ไม่ต้องรัน <code class="inline">git init</code> หรือ <code class="inline">git remote add</code> อีกแล้วครับ!</strong>
+          ทุกครั้งที่แก้โค้ดหรือเพิ่มฟีเจอร์ใหม่เสร็จ ให้ทำแค่ 4 บรรทัดนี้:
+        </p>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>PowerShell / Terminal — ใช้ทุกครั้งที่อัปเดตโค้ดใหม่</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre>npm run build
+git add .
+git commit -m "อธิบายสั้นๆ ว่าแก้อะไร เช่น Add dark mode หรือ Fix search"
+git push</pre>
+        </div>
+
+        <div class="callout callout-success">
+          <strong>ทำไมควรรัน <code class="inline">npm run build</code> ก่อน Push เสมอ?</strong><br />
+          เพื่อเช็กในเครื่องเราก่อนว่าไม่มี Error ของ TypeScript หรือการสะกดผิด จะได้มั่นใจว่าตอน Cloudflare เอาไป Build จะผ่าน 100% ครับ!
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step-num step-num-blue">B</span> ฝั่ง Cloudflare Pages ต้องทำอะไรเพิ่มเติมไหม?</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>สิ่งที่คุณแก้ไขในโปรเจกต์</th>
+              <th>ฝั่ง Cloudflare ต้องทำอะไรไหม?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>แก้หน้าตา UI, เปลี่ยนสี, เพิ่มปุ่ม, แก้ข้อความ, เพิ่มฟีเจอร์ใหม่ทั่วไป</td>
+              <td><strong>ไม่ต้องทำอะไรเลย!</strong> แค่ <code class="inline">git push</code> แล้วรอ 1–2 นาที Cloudflare จะดึงโค้ดใหม่ไป Build และอัปเดตเว็บจริงให้เองอัตโนมัติ</td>
+            </tr>
+            <tr>
+              <td><strong>เพิ่มหรือเปลี่ยนค่าในไฟล์ <code class="inline">.env</code></strong> (เช่น เพิ่ม API Key ตัวใหม่)</td>
+              <td><strong>ต้องเข้าไปเพิ่มใน Cloudflare ด้วย!</strong> ไปที่โปรเจกต์ใน Cloudflare → <strong>Settings → Environment variables</strong> → เพิ่มตัวแปรใหม่ → กด <strong>Save</strong> แล้วไปที่แท็บ <strong>Deployments</strong> กด <strong>Retry deployment</strong> (หรือ <code class="inline">git push</code> อีกรอบ)</td>
+            </tr>
+            <tr>
+              <td><strong>เพิ่มตารางหรือคอลัมน์ใหม่ใน Supabase</strong></td>
+              <td>ต้องไปรัน SQL สร้างตาราง/คอลัมน์ใน Supabase ให้เสร็จก่อน (หรือทำพร้อมกัน) เพื่อให้โค้ดใหม่ที่อัปขึ้นไปเรียกใช้ตารางนั้นได้ทันที</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- =========================================================
+           PART 3: REAL-WORLD CASES & TROUBLESHOOTING
+           ========================================================= -->
+      <div class="section-title" id="part3">ส่วนที่ 3 — เคสจริงที่มือใหม่มักเจอ &amp; วิธีแก้ไขอย่างมืออาชีพ</div>
+
+      <div class="case-grid">
+        <!-- Case 1 -->
+        <article class="case-card">
+          <span class="case-tag tag-blue">เคสที่ 1 • ทำหลายเครื่อง</span>
+          <h3>แก้โค้ดจากคอม 2 เครื่อง (บ้าน + ที่ทำงาน)</h3>
+          <p>
+            ก่อนเริ่มแก้โค้ดบนอีกเครื่อง <strong>ต้องดึงโค้ดล่าสุดลงมาก่อนทุกครั้ง</strong> เพื่อไม่ให้โค้ดชนกัน:
+          </p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>รันก่อนเริ่มทำงานทุกครั้ง</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre>git pull</pre>
+          </div>
+          <p style="font-size: 12.5px">ถ้าเป็นเครื่องใหม่ที่ยังไม่มีโฟลเดอร์โปรเจกต์ ให้ใช้ <code class="inline">git clone ลิงก์Repo</code> → รัน <code class="inline">npm install</code> → สร้างไฟล์ <code class="inline">.env</code> เอง</p>
+        </article>
+
+        <!-- Case 2 -->
+        <article class="case-card">
+          <span class="case-tag tag-orange">เคสที่ 2 • Error ยอดฮิต</span>
+          <h3>git push ไม่ผ่าน ขึ้น "rejected (fetch first)"</h3>
+          <p>
+            เกิดจากบน GitHub มีการเปลี่ยนแปลงใหม่กว่าในเครื่องเรา (เช่น แก้ไฟล์บนเว็บ GitHub หรือ Push จากอีกเครื่อง) แก้ด้วย:
+          </p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>ดึงของใหม่มารวมแล้ว Push ซ้ำ</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre>git pull --rebase origin main
+git push</pre>
+          </div>
+        </article>
+
+        <!-- Case 3 -->
+        <article class="case-card">
+          <span class="case-tag tag-green">เคสที่ 3 • ย้อนเวอร์ชันด่วน</span>
+          <h3>อัปเดตโค้ดแล้วเว็บพัง! อยากกู้คืนทันที</h3>
+          <p>
+            Cloudflare Pages เก็บประวัติการ Deploy ทุกครั้งไว้ให้คุณ สามารถ <strong>Rollback ย้อนกลับเวอร์ชันก่อนหน้าได้ใน 5 วินาที</strong> โดยไม่ต้องแก้โค้ด:
+          </p>
+          <ol style="font-size: 13px; padding-left: 18px;">
+            <li>เข้าโปรเจกต์บน Cloudflare → แท็บ <strong>Deployments</strong></li>
+            <li>หาเวอร์ชันก่อนหน้าที่ยังใช้งานได้ปกติ</li>
+            <li>กดปุ่มจุด 3 จุด (<strong>...</strong>) → เลือก <strong>Rollback to this deployment</strong></li>
+          </ol>
+        </article>
+
+        <!-- Case 4 -->
+        <article class="case-card">
+          <span class="case-tag tag-blue">เคสที่ 4 • ทดสอบก่อนขึ้นจริง</span>
+          <h3>อยากลองฟีเจอร์ใหม่โดยไม่กระทบเว็บจริง</h3>
+          <p>
+            สร้าง Branch แยกสำหรับทดลอง พอ Push ขึ้น GitHub ตัว Cloudflare จะสร้าง <strong>ลิงก์ Preview แยกต่างหาก</strong> ให้เทสต์ก่อน!
+          </p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>สร้าง Branch ทดลอง</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre>git checkout -b test-feature
+git add .
+git commit -m "Test new feature"
+git push -u origin test-feature</pre>
+          </div>
+          <p style="font-size: 12.5px">ถ้าเทสต์ผ่านแล้วค่อยกลับไป <code class="inline">git checkout main</code> แล้วรวมโค้ดด้วย <code class="inline">git merge test-feature</code></p>
+        </article>
+
+        <!-- Case 5 -->
+        <article class="case-card">
+          <span class="case-tag tag-red">เคสที่ 5 • ความปลอดภัย</span>
+          <h3>เผลอ Push ไฟล์ .env หลุดขึ้น GitHub!</h3>
+          <p>
+            ถ้าเผลออัปไฟล์ความลับขึ้นไป ให้รีบถอดออกจาก Git (ไฟล์ในเครื่องยังอยู่) และเข้าไปกดเปลี่ยน/Reset Key ใน Supabase ทันที:
+          </p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>เอา .env ออกจาก Git โดยไม่ลบไฟล์ในเครื่อง</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre>git rm --cached .env
+git commit -m "Remove .env from git tracking"
+git push</pre>
+          </div>
+        </article>
+
+        <!-- Case 6 -->
+        <article class="case-card">
+          <span class="case-tag tag-orange">เคสที่ 6 • ปัญหาหน้าเว็บ 404</span>
+          <h3>กด Refresh หน้าที่ URL ย่อยแล้วขึ้น 404</h3>
+          <p>
+            สำหรับเว็บ React (SPA) ที่มีหลายหน้า เช่น <code class="inline">/courses/1</code> บน Cloudflare Pages จะรองรับ SPA อัตโนมัติหากไม่มีไฟล์ <code class="inline">404.html</code> แต่ถ้ายังเจอ 404 ให้สร้างไฟล์ <code class="inline">public/_redirects</code> แล้วใส่บรรทัดนี้:
+          </p>
+          <div class="code-wrap">
+            <div class="code-header">
+              <span>public/_redirects</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre>/* /index.html 200</pre>
+          </div>
+        </article>
+      </div>
+
+      <!-- Case 7: Custom Domain & Supabase Keep-Alive -->
+      <section class="card" style="margin-top: 18px;">
+        <h2><span class="step-num">★</span> เสริมเพิ่มเติม: โดเมนของตัวเอง + กัน Supabase หลับ</h2>
+        <ul>
+          <li>
+            <strong>ใช้โดเมนตัวเอง (เช่น <code class="inline">kru-classroom.com</code>):</strong>
+            ใน Cloudflare Pages ไปที่แท็บ <strong>Custom domains → Set up a custom domain</strong> พิมพ์ชื่อโดเมนที่ซื้อไว้ Cloudflare จะออก SSL (HTTPS) ให้ฟรีอัตโนมัติ
+          </li>
+          <li>
+            <strong>กัน Supabase แผนฟรีหลับ (7 วัน):</strong>
+            หลัง Push ขึ้น GitHub แล้ว อย่าลืมไปที่ GitHub Repo → <strong>Settings → Secrets and variables → Actions</strong>
+            เพิ่ม Secret ชื่อ <code class="inline">SUPABASE_URL</code> และ <code class="inline">SUPABASE_ANON_KEY</code> เพื่อให้ไฟล์
+            <code class="inline">.github/workflows/supabase-keep-alive.yml</code> ยิงปลุกฐานข้อมูลทุกๆ 4 วันอัตโนมัติครับ
+          </li>
+        </ul>
+      </section>
+
+      <!-- Quick Cheat Sheet -->
+      <section class="card" id="cheatsheet">
+        <h2><span class="step-num step-num-blue">≡</span> สรุปคำสั่ง Git ที่ใช้จริง 95% ของชีวิตประจำวัน</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>คำสั่ง</th>
+              <th>ความหมายสั้นๆ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inline">git status</code></td>
+              <td>ดูว่ามีไฟล์ไหนถูกแก้ไข เพิ่ม หรือลบไปบ้าง</td>
+            </tr>
+            <tr>
+              <td><code class="inline">git pull</code></td>
+              <td>ดึงโค้ดล่าสุดจาก GitHub ลงมาเครื่อง (ทำก่อนเริ่มแก้โค้ด)</td>
+            </tr>
+            <tr>
+              <td><code class="inline">git add .</code></td>
+              <td>เลือกไฟล์ที่แก้ทั้งหมดเตรียมบันทึก</td>
+            </tr>
+            <tr>
+              <td><code class="inline">git commit -m "ข้อความ"</code></td>
+              <td>บันทึกเวอร์ชันพร้อมโน้ตสั้นๆ ว่าแก้อะไรไป</td>
+            </tr>
+            <tr>
+              <td><code class="inline">git push</code></td>
+              <td>ส่งโค้ดขึ้น GitHub → Cloudflare จะอัปเดตเว็บจริงให้อัตโนมัติ!</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- =========================================================
+           PART 4: MASTER PROMPT FOR BUILDING REMINDER SYSTEM
+           ========================================================= -->
+      <div class="section-title" id="reminder-prompt">ส่วนที่ 4 — Prompt สำหรับสร้างระบบ Reminder (ฉบับสมบูรณ์)</div>
+
+      <section class="card">
+        <h2><span class="step-num">✨</span> Prompt สำหรับสร้างระบบ Reminder</h2>
+        <p>
+          คัดลอก Prompt ด้านล่างนี้ไปวางให้ AI ได้ทันที (กดปุ่ม <strong>Copy</strong> มุมขวาบนของกล่องโค้ด)
+          เพื่อสร้าง Web App <strong>Reminder</strong> ที่มีดีไซน์ ฟีเจอร์ 4 ธีม ระบบ Universal Save, Supabase แยก Schema และระบบกันหลับครบถ้วนเหมือนเวอร์ชันนี้ครับ
+        </p>
+
+        <div class="code-wrap">
+          <div class="code-header">
+            <span>Master Prompt — Reminder (Personal Visual Bookmark &amp; Second Brain)</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre>สร้าง Web App แนว Personal Visual Bookmark &amp; Second Brain ชื่อ "Reminder" (Save it. Keep it. Find it.) สำหรับเก็บลิงก์ Facebook ที่ยังไม่มีเวลาอ่าน, เว็บเรียนรู้ดีๆ, รูปภาพ, วิดีโอ, ไฟล์ และโน้ตสำคัญ เพื่อแก้ปัญหาการก๊อปลิงก์ส่งเก็บไว้ในกลุ่มไลน์คนเดียวแล้วหาไม่เจอ
+
+ดีไซน์และ UI/UX:
+- สไตล์ Modern Glassmorphism สะอาดตา พื้นหลังสว่างนุ่มนวล รองรับภาษาไทยสวยงาม (ใช้ฟอนต์ Noto Sans Thai คู่กับ Inter)
+- รองรับการสลับ 4 ธีมสี (บันทึกค่าไว้ใน LocalStorage) โดยวางปุ่มเลือกธีมไว้ใน "เมนูโปรไฟล์มุมขวาบน" ได้แก่:
+  1. Mint (ค่าเริ่มต้น): โทนสีเขียวมิ้นต์ #56DC8F แมตช์กับสีทองแชมเปญ #C8A858 และเขียวเข้ม #169C58 (Hero Banner โทนภูเขา-ทะเลสาบเขียวมิ้นต์แสงทอง)
+  2. Purple: โทนม่วง-ลาเวนเดอร์อ่อน #7C3AED / #EDE9FE (Hero Banner ปราสาทซากุระและโลโก้ดาวสีม่วง)
+  3. Sky: โทนสีฟ้าสดใส #38BDF8 / #0EA5E9 (Hero Banner ทะเล-ท้องฟ้า)
+  4. Blue: โทนสีน้ำเงินเข้มสุขุม #2563EB / #1E40AF (Hero Banner ภูเขากลางคืนแสงออโรราสีน้ำเงิน)
+- รูปโปรไฟล์และตัวละครบนการ์ด Personal Life: สร้างตัวละครออริจินัลปลอดลิขสิทธิ์ 100% ลายเส้นอนิเมะสีน้ำคลีนๆ เป็นผู้ชายสไตล์ช่างเทคนิคคอมพิวเตอร์ (ใส่แว่นบางๆ หูฟังคล้องคอ แจ็กเก็ตเทค) บนพื้นขาว
+- Sidebar ด้านซ้าย: โลโก้ Reminder, ปุ่ม "+ New Board", เมนู Home / My Boards / Shared with me / Archive / Trash (ใช้งานได้จริงทั้งหมด), Quick Filters แยกตามประเภท (All Items, Images, Videos, Files, Links, Tasks) พร้อมตัวเลขจำนวนจริงที่อัปเดตอัตโนมัติ และการ์ด Free Cloud Sync ด้านล่าง
+- Top Bar: ช่อง Global Search รองรับคีย์ลัด "Ctrl + K" ค้นหาแบบ Real-time ทั้งชื่อบอร์ด ลิงก์ โน้ต แท็ก และ Checklist, ปุ่ม "Quick Save", กระดิ่งแจ้งเตือน (Notifications), และเมนูโปรไฟล์ (เปลี่ยน 4 ธีมสี, สถานะ Sync, เปิดคู่มือ HTML, Export Backup JSON, Reset Demo Data)
+- Hero Banner ด้านบน: ข้อความต้อนรับ "Welcome back!" + "เก็บทุกสิ่งที่น่าสนใจ ไว้ในที่เดียว" + ปุ่ม "+ สร้างบอร์ดใหม่" + การ์ดสถิติ Frosted Glass (จำนวน Boards, พื้นที่ที่ใช้, งานที่ทำเสร็จแล้วที่อัปเดตสดเมื่อติ๊ก Checklist, และวงแหวน Storage %)
+- พื้นที่หลักแบบ Masonry Visual Board Cards:
+  - มี Mock Data สมจริง 7 บอร์ดตั้งแต่เปิดครั้งแรก (Facebook Read Later, Study &amp; Learn, Work Project, Travel Bucket List, Tech &amp; Desk Setup, Media Collection, Personal Life)
+  - แต่ละบอร์ดมี Layout หลากหลาย (ภาพปกพร้อม Overlay, Collage 2x2, วิดีโอพร้อมปุ่ม Play และเวลา, Asymmetric Collage, Mixed Media + ไฟล์ .zip, Checklist + ตัวละคร)
+  - กดติ๊ก Checklist บนการ์ดได้ทันทีพร้อมอัปเดต Progress Bar, คลิกการ์ดเพื่อเปิด Board Detail Modal จัดการรายการข้างในได้, และมีเมนู "..." สำหรับ Pin/Unpin, Archive, Move to Trash, Restore และ Delete Forever
+  - มีการ์ด "+ Add New Card" รองรับ Drag &amp; Drop ไฟล์/รูป/ลิงก์ และรองรับกด "Ctrl + V" จากหน้าหลักเพื่อเปิด Universal Save Modal ตรวจจับประเภท (Link/Video/Image/File/Note/Task) และบันทึกได้ทันที
+
+โครงสร้างทางเทคนิคและการต่อยอด Cloud ฟรี 100%:
+- ใช้ React + TypeScript + Tailwind CSS + Lucide Icons (Vite) และ Responsive สวยงามทั้ง Desktop และ Mobile
+- บันทึกข้อมูลลง LocalStorage อัตโนมัติ พร้อมระบบ Auto Cloud Sync กับ Supabase โดยแยก Schema ชื่อ "reminder" (ตาราง reminder.boards) เพื่อแชร์ 1 โปรเจกต์ Supabase Free Tier ร่วมกับแอปอื่นได้โดยไม่กระทบข้อมูลใน schema public
+- สร้างไฟล์ supabase/reminder_schema.sql (รวมคำสั่งสร้าง schema, ตาราง, GRANT สิทธิ์ และ RLS policy), ไฟล์ .env.example, และตั้งค่า .gitignore ป้องกันไฟล์ .env หลุดขึ้น Git
+- สร้างไฟล์ GitHub Actions (.github/workflows/supabase-keep-alive.yml) สำหรับยิง Ping ปลุก Supabase ทุกๆ 4 วันอัตโนมัติเพื่อป้องกันการ Pause 7 วัน
+- สร้างคู่มือการใช้งาน (public/guide.html) และคู่มือ Deploy ขึ้น GitHub &amp; Cloudflare Pages (public/deploy-guide.html) เป็นไฟล์ HTML สวยงามพร้อมปุ่ม Copy คำสั่ง</pre>
+        </div>
+
+        <div class="callout callout-tip">
+          <strong>เคล็ดลับการใช้งาน:</strong> คุณสามารถนำ Prompt นี้ไปปรับเปลี่ยนแค่ชื่อแอป, โทนสี, หรือหมวดหมู่ Mock Data (เช่น เปลี่ยนเป็น <em>เว็บเรียนออนไลน์ให้นักเรียน</em>) ก็จะได้ระบบใหม่ที่โครงสร้างแข็งแรงระดับเดียวกันทันทีครับ!
+        </div>
+      </section>
+
+      <footer>
+        GitHub &amp; Cloudflare Pages Deployment Playbook • สร้างไว้ใช้งานได้กับทุกโปรเจกต์ของคุณ
+      </footer>
+    </div>
+
+    <script>
+      function copyCode(btn) {
+        const pre = btn.closest('.code-wrap').querySelector('pre');
+        const text = pre.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          const original = btn.innerText;
+          btn.innerText = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.innerText = original;
+            btn.classList.remove('copied');
+          }, 1600);
+        });
+      }
+    </script>
+  </body>
+</html>

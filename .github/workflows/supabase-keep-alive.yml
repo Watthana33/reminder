@@ -1,0 +1,37 @@
+name: Supabase Keep-Alive Ping
+
+# รันอัตโนมัติทุกๆ 4 วัน เวลา 03:00 UTC (10:00 น. เวลาไทย)
+# เพื่อป้องกัน Supabase Free Tier หยุดทำงานชั่วคราว (Pause) เมื่อไม่มีการใช้งานครบ 7 วัน
+on:
+  schedule:
+    - cron: '0 3 */4 * *'
+  workflow_dispatch: # กดรันทดสอบเองได้ทันทีจากแท็บ Actions บน GitHub
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase Reminder Schema
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Error: กรุณาตั้งค่า Secrets ชื่อ SUPABASE_URL และ SUPABASE_ANON_KEY ใน GitHub Settings -> Secrets and variables -> Actions"
+            exit 1
+          fi
+
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "${SUPABASE_URL}/rest/v1/boards?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            -H "Accept-Profile: reminder")
+
+          echo "Supabase Keep-Alive HTTP Status: ${HTTP_STATUS}"
+
+          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 300 ]; then
+            echo "Supabase is awake and healthy!"
+          else
+            echo "Ping failed with status ${HTTP_STATUS}"
+            exit 1
+          fi
